@@ -1,5 +1,5 @@
-fastapi==0.162.0
-uvicorn==0.54.0
+fastapi==0.165.0
+uvicorn==0.55.0
 openpyxl==3.1.5
 et-xmlfile==2.0.0
 defusedxml==0.7.1

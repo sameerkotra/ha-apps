@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.3
+
+- **Updated dependencies:** httpx 0.29.0, python-multipart 0.0.34, FastAPI 0.165.0, Uvicorn 0.55.0. Security and bug fixes; nothing changes in how the app works.
+
 ## 1.10.2
 
 - **Fixed:** a sheet using `=SPLITPOT.BALANCE()` or the `=SHOPPING.…()` functions opened **read only** after saving
