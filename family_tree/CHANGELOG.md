@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.7.4
+
+- **Updated dependencies:** FastAPI 0.165.0, Uvicorn 0.55.0, python-multipart 0.0.34. Security and bug fixes; nothing changes in how the app works.
+
 ## 2.7.3
 
 - **Updated dependencies:** FastAPI 0.162.0, python-multipart 0.0.33. Security and bug fixes; nothing changes in how the app works.
