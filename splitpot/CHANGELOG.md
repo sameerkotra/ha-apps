@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.1
+
+- **Custom split opens by percentage**: in Add an expense, Custom now shows **By percentage** first and starts with it;
+  **By amount** is the second choice. Changing an expense still opens the way it was split.
+
 ## 2.10.0
 
 - **Your balance in Household Docs**: a sheet in Household Docs can show your Splitpot balance with

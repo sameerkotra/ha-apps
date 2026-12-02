@@ -5,7 +5,7 @@ const state = {
   currentGroup: null,
   selectedMembersForNewGroup: new Set(),
   splitType: 'equal',
-  customMode: 'amount',   // Custom split: 'amount' | 'percent'
+  customMode: 'percent',  // Custom split: 'percent' (shown first, the default) | 'amount'
   splitParticipants: new Set(),
   isAdmin: false,
   sensorSyncEnabled: false,
@@ -1038,9 +1038,9 @@ $$('#addExpenseForm .split-btn[data-split]').forEach((btn) => {
   });
 });
 
-// Custom split: "By amount" (splitType 'custom') or "By percentage"
-// (splitType 'percent'; the server rounds to 2 decimals, requires exactly
-// 100% and turns them into cents that add up to the amount).
+// Custom split: "By percentage" (first, the default; splitType 'percent': the
+// server rounds to 2 decimals, requires exactly 100% and turns them into cents
+// that add up to the amount) or "By amount" (splitType 'custom').
 $$('#customModeToggle [data-custom-mode]').forEach((btn) => {
   btn.addEventListener('click', () => {
     setCustomMode(btn.dataset.customMode);
@@ -1232,7 +1232,7 @@ function resetExpenseForm() {
   $('#expSubmitBtn').textContent = 'Add expense';
   $('#expDeleteBtn').hidden = true;
   setSplitType('equal');
-  setCustomMode('amount');
+  setCustomMode('percent');
   if (state.currentGroup) {
     const disabledIds = new Set(state.users.filter((u) => u.disabled).map((u) => u.id));
     state.splitParticipants = new Set(state.currentGroup.memberIds.filter((id) => !disabledIds.has(id)));

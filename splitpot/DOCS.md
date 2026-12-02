@@ -117,10 +117,7 @@ group) for an equal split, or **Custom split…** in it for the full form:
 - **Split**: choose who shares the expense by ticking people, then how:
   - **Equal**: the amount is divided evenly to the cent; any leftover cent
     goes to the last person, so the shares always add up exactly.
-  - **Custom → By amount**: type each person's share. The shares must add up
-    to the expense amount (a cent or two of rounding is accepted). People
-    with 0 are left out.
-  - **Custom → By percentage**: type each person's percentage (up to 2
+  - **Custom → By percentage** (what Custom opens with): type each person's percentage (up to 2
     decimals). Each row shows that person's amount, and a line underneath
     shows "Total … · remaining …", red until it is exactly 100%. **Split the
     rest evenly** fills the rows you left empty with what's left of 100%.
@@ -129,6 +126,9 @@ group) for an equal split, or **Custom split…** in it for the full form:
     whoever's share was rounded down the most. 0% rows are left out. The
     ledger shows e.g. "split by percentage · Ann 60% ($30.00) · Ben 40%
     ($20.00)".
+  - **Custom → By amount**: type each person's share. The shares must add up
+    to the expense amount (a cent or two of rounding is accepted). People
+    with 0 are left out.
 - **Change an expense**: tap its row in the ledger. The full form opens with
   the expense (a percentage split opens with its saved percentages); change
   anything, including switching between equal, amounts and percentages, and
@@ -189,7 +189,7 @@ activity log with who made it.
   that one; otherwise the one you used last), what for, the amount, who paid
   (Acting as, when they're in it), the day, and who shares it equally
   (everyone, untick to leave someone out). **Custom split…** opens the full
-  form with what you typed, to split by amounts or percentages.
+  form with what you typed, to split by percentages or amounts.
 
 ## Summary
 
