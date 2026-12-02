@@ -1,9 +1,9 @@
 # Pinned so an app rebuild can't silently pull a breaking release.
 # Upgrade deliberately: bump here, run `python3 -m pytest`, then rebuild.
-fastapi==0.162.0
-uvicorn==0.54.0
-python-multipart==0.0.33
-pydantic==2.14.2
-httpx==0.28.1
-sqlalchemy==2.0.55
+fastapi==0.165.0
+uvicorn==0.55.0
+python-multipart==0.0.34
+pydantic==2.14.4
+httpx==0.29.0
+sqlalchemy==2.0.58
 pillow==13.0.0

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1
+
+- **Updated dependencies:** FastAPI 0.165.0, Uvicorn 0.55.0, python-multipart 0.0.34, Pydantic 2.14.4, httpx 0.29.0, SQLAlchemy 2.0.58. Security and bug fixes; nothing changes in how the app works.
+
 ## 1.6.0
 
 - **The shopping list in Household Docs**: a sheet in Household Docs can show the list's estimated total and how many
