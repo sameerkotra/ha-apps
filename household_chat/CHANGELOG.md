@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.8.3
+
+- **Updated dependencies:** httpx 0.29.0, FastAPI 0.165.0, Uvicorn 0.55.0. Security and bug fixes; nothing changes in how the app works.
+
 ## 2.8.2
 
 - **Updated dependencies:** FastAPI 0.162.0. Security and bug fixes; nothing changes in how the app works.
