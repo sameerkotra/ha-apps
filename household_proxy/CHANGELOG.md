@@ -2,6 +2,10 @@
 
 All notable changes to Household Proxy. See the [repository](https://github.com/sameerkotra/ha-apps).
 
+## 0.8.1
+
+- **Updated dependencies:** FastAPI 0.165.0, Uvicorn 0.55.0, python-multipart 0.0.34, httpx 0.29.0, cryptography 51.0.0. Security and bug fixes; nothing changes in how the app works.
+
 ## 0.8.0
 
 - **Bookmark groups**: give a bookmark a **Group** in Add or Edit (pick one or type a new name) and the bookmarks
