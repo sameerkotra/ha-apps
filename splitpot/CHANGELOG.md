@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.10.2
+
+- **Updated dependencies:** FastAPI 0.165.0, Uvicorn 0.55.0, python-multipart 0.0.34. Security and bug fixes; nothing changes in how the app works.
+
 ## 2.10.1
 
 - **Custom split opens by percentage**: in Add an expense, Custom now shows **By percentage** first and starts with it;
