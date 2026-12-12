@@ -52,6 +52,16 @@ app and changes apply straight away, without a restart.
   **date** and **time**, a **priority** (low, medium, high), a **type**
   (Appointment, Doctor appointment, Errand, Chore, Bill, or your own), a saved
   **place**, an **assignee**, and a **checklist**.
+- **From a calendar file.** Got an invite or appointment as an `.ics` file (an
+  email attachment, "Add to calendar" on a website, an export from your
+  calendar)? In a list's Add-a-task box select **📅 From a calendar file** and
+  choose it. The form fills in — title, date and time (in Home Assistant's
+  time zone), notes (with when it ends) and the meeting link — but **nothing
+  is added yet**: change what you like and press **Add**. The event's location
+  is matched to your saved **places** (same address, or the place's name);
+  when none matches, **+ New place…** is filled in with a name and address
+  from the event — check it, or pick another place. A file with several events
+  lists them so you can pick one; a repeating event gives its first date.
 - **Completed tasks** fold up under a list's open ones: **Completed ▸** shows
   the most recent (and a link to all of them, the **Completed** view).
   Overdue tasks are marked on their left edge in red.

@@ -64,7 +64,7 @@ household_todo/
 
 | Group | Settings |
 |---|---|
-| App | `slug: household_todo`, `version: "2.8.4"`, arch amd64/aarch64/armv7/armhf/i386, `startup: application`, `boot: auto`, `url: https://github.com/sameerkotra/ha-apps` |
+| App | `slug: household_todo`, `version: "2.9.0"`, arch amd64/aarch64/armv7/armhf/i386, `startup: application`, `boot: auto`, `url: https://github.com/sameerkotra/ha-apps` |
 | Ingress | `ingress: true`, `ingress_port: 8100`, **no `ports:`** |
 | Panel | `panel_icon: mdi:format-list-checks`, `panel_title: Household Todo`, `panel_admin: false` |
 | Permissions | `homeassistant_api: true`, every other API/privilege false, `apparmor: true`; `map: share:rw` (maintenance files) |
@@ -285,6 +285,33 @@ CREATE TABLE user_notify (                            -- extra notify services p
   - `GET` returns shared lists first, then the acting user's personal lists, each group ordered by position then `created_at`, with `openCount`.
   - Deleting a list cascades to its tasks.
   - Quick add re-creates "My Tasks" if the user has no personal list.
+
+### 5.2a A calendar file → a new task's form (`ics_import.py`)
+
+- `POST /api/ics/read` (multipart `file`, at most 1 MB) → `{events: [{title, date, time ("HH:MM" | null = all day),
+  endDate, endTime, location, locationName, description, url, repeats, notes, place: {id, name} | null, newPlace:
+  {name, address} | null}]}` (≤ 50, by start). **Nothing is saved**; 422 for a file that isn't a calendar
+  (`BEGIN:VCALENDAR` in the first lines) or has no events. Any signed-in person.
+- Parsing (no library): folded lines, `\, \; \n` escapes, quoted parameters; VEVENTs only (a VALARM's fields are
+  skipped); CANCELLED and start-less events dropped. DTSTART/DTEND: `Z` → Home Assistant's zone; `TZID` — IANA, or
+  the usual Windows names Outlook writes (`WINDOWS_ZONES`) — converted; an unknown TZID or a floating time is taken
+  as local; `VALUE=DATE` (or 8 digits) is all day (DTEND the day after, so one less). RRULE → `repeats` (the first
+  date only). A LOCATION that is just a web address is the task's link (an online meeting), not a place.
+  `X-APPLE-STRUCTURED-LOCATION`'s `X-TITLE` is the place's name.
+- `notes`: "Ends at HH:MM" (same day) or "Until YYYY-MM-DD [HH:MM]", "Repeats (in the calendar file) — this is the
+  first date.", then DESCRIPTION; ≤ 5000.
+- **Place match** (`match_place`, on words: lower case, punctuation ignored): the same address 100; one address
+  containing the other (≥ 8 characters) 90; the LOCATION's first part (before a comma), or the Apple title, equal to
+  the place's name 85; the address's first line (≥ 6) equal to the first part or in LOCATION 80; the place's name
+  (≥ 3) in LOCATION as whole words 70; the best wins. None → `newPlace` (`suggest_place`): the Apple title and the
+  whole LOCATION; else "Name, rest…" when the first part doesn't start with a digit; else an empty name and the
+  whole LOCATION as the address.
+- The page: **📅 From a calendar file** beside **More options** in the list's Add-a-task card (`accept=".ics,
+  text/calendar"`). One event fills the form at once; several are listed in the card to pick one (not in a dialog:
+  closing one redraws the list). It fills the title, date, time, notes and link, opens **More options**, and either
+  chooses the matched place (`placePicker.choose`) or selects **+ New place…** with its name and address
+  (`offerNew`); a line says where it came from and that nothing is added until **Add**, and which place was matched
+  or that a new one is offered. **Add** saves as usual (a new place is created first, as in the form).
 
 ### 5.3 Recurrence (`recurrence.py`, pure)
 

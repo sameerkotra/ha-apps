@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.0
+
+- **A task from a calendar file**: in a list's Add-a-task box, **📅 From a calendar file** reads an `.ics` (an invite,
+  an appointment, an export) and fills in the form — title, date, time, notes, link — without adding anything; you
+  check it and press **Add**. The location is matched to your saved places, or a new place is filled in with its
+  name and address for you to check. A file with several events lets you pick one.
+
 ## 2.8.4
 
 - **Updated dependencies:** FastAPI 0.165.0, Uvicorn 0.55.0, python-multipart 0.0.34. Security and bug fixes; nothing changes in how the app works.

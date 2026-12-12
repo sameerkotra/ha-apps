@@ -5,7 +5,7 @@ delete one, and any task in any list can refer to it.
 """
 import sqlite3
 
-from fastapi import APIRouter, Body, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Body, Depends, File, HTTPException, Query, Response, UploadFile
 
 from .. import config, db, drive_time, geocode, settings, taskview
 from ..auth import get_acting_user
@@ -208,3 +208,17 @@ def recalculate_drive_time(place_id: str, acting: dict = Depends(get_acting_user
             "and complete, or try again in a moment.",
         )
     return result
+
+
+# ---------------------------------------------------------------- a calendar file → a new task's form (§5.2a)
+@router.post("/ics/read")
+def read_ics(file: UploadFile = File(...), acting: dict = Depends(get_acting_user)):
+    """The events in an uploaded .ics, each with the place it matches (or a new place to offer) — for the
+    Add-a-task form to be filled with. Nothing is saved."""
+    from .. import ics_import
+    data = file.file.read(ics_import.MAX_BYTES + 1)
+    with db.get_conn() as conn:
+        try:
+            return ics_import.for_form(conn, data)
+        except ics_import.IcsError as e:
+            raise HTTPException(422, str(e))

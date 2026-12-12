@@ -457,6 +457,23 @@ function placePicker(owner) {
   };
   select.addEventListener("change", () => { newBox.hidden = select.value !== "__new__"; syncMaps(); });
   syncMaps();
+  // filled in from a calendar file (§5.2a): a saved place, or a new one to add with its name and address
+  function choose(id) {
+    search.value = "";
+    fill("");
+    select.value = id;
+    newBox.hidden = true;
+    syncMaps();
+  }
+  function offerNew({ name = "", address = "" } = {}) {
+    search.value = "";
+    fill("");
+    select.value = "__new__";
+    newName.value = name;
+    newAddr.value = address;
+    newBox.hidden = false;
+    syncMaps();
+  }
   // -> the chosen place id (creating the new place first), or null
   async function resolve() {
     if (select.value !== "__new__") return select.value || null;
@@ -471,7 +488,7 @@ function placePicker(owner) {
     syncMaps();
     return p.id;
   }
-  return { select, control, newBox, mapsLink, resolve };
+  return { select, control, newBox, mapsLink, resolve, choose, offerNew };
 }
 
 // layout "edit": the edit dialog places the parts itself (form.parts), so no single el is built
@@ -561,7 +578,7 @@ function buildTaskForm({ task = null, list, includeTitle = false, layout = "" })
     }
     return body;
   }
-  return { el, f, parts, collect, fillAssignees };
+  return { el, f, parts, collect, fillAssignees, place };
 }
 
 // A live checklist editor for an existing task: every change is saved as it
@@ -702,6 +719,12 @@ function quickAddCard({ list, onAdded }) {
   const moreBtn = h("button", { class: "link-btn", type: "button" }, "More options");
   const err = h("div", { class: "error-text" });
   const panel = h("div", { class: "more-panel", hidden: true });
+  // From a calendar file (§5.2a): the event's details fill the form; nothing is added until Add
+  const icsInput = h("input", { type: "file", accept: ".ics,text/calendar", hidden: true, "aria-label": "Calendar file (.ics)" });
+  const icsBtn = h("button", { class: "link-btn", type: "button",
+    title: "Fill the form from an event in a calendar file (.ics) — nothing is added until you press Add" }, "📅 From a calendar file");
+  const icsNote = h("div", { class: "hint ics-note", hidden: true });
+  const icsPick = h("div", { class: "ics-events", hidden: true });
   let form = null;
 
   function ensureForm() {
@@ -717,6 +740,58 @@ function quickAddCard({ list, onAdded }) {
     moreBtn.textContent = panel.hidden ? "More options" : "Fewer options";
   });
 
+  icsBtn.addEventListener("click", () => icsInput.click());
+  icsInput.addEventListener("change", async () => {
+    const file = icsInput.files[0];
+    icsInput.value = "";
+    if (!file) return;
+    err.textContent = "";
+    const fd = new FormData();
+    fd.append("file", file);
+    icsBtn.disabled = true;
+    try {
+      const r = await api("/api/ics/read", { method: "POST", formData: fd });
+      if (r.events.length === 1) fillFromEvent(r.events[0], file.name);
+      else showEvents(r.events, file.name);
+    } catch (e) { err.textContent = e.message; }
+    icsBtn.disabled = false;
+  });
+  // several events: which one? (in the card — a dialog's closing would redraw the page and lose the form)
+  function showEvents(events, fileName) {
+    const today = todayIso();
+    mount(icsPick, h("div", { class: "ics-pick-head" }, h("strong", null, `${fileName} has ${events.length} events — which one?`),
+      h("button", { type: "button", class: "link-btn", onclick: () => { icsPick.hidden = true; } }, "Cancel")),
+      events.map((ev) => h("button", { type: "button", class: "ics-event" + (ev.date < today ? " past" : ""),
+        onclick: () => { icsPick.hidden = true; fillFromEvent(ev, fileName); } },
+        h("strong", null, ev.title || "(no title)"),
+        h("span", { class: "hint" }, fmtDate(ev.date) + (ev.time ? " · " + ev.time : "") + (ev.location ? " · " + ev.location : "")
+          + (ev.repeats ? " · repeats" : "")))));
+    icsPick.hidden = false;
+    icsNote.hidden = true;
+  }
+  function fillFromEvent(ev, fileName) {
+    if (ev.title) title.value = ev.title;
+    ensureForm();                                    // a fresh form: nothing left over from before
+    panel.hidden = false;
+    moreBtn.textContent = "Fewer options";
+    form.f.date.value = ev.date;
+    form.f.date.dispatchEvent(new Event("input"));
+    form.f.time.value = ev.time || "";
+    form.f.notes.value = ev.notes || "";
+    form.f.url.value = ev.url || "";
+    let where = "";
+    if (ev.place) {
+      form.place.choose(ev.place.id);
+      where = ` Place: ${ev.place.name} (matched to “${ev.location}”).`;
+    } else if (ev.newPlace) {
+      form.place.offerNew(ev.newPlace);
+      where = ` No saved place matches “${ev.location}” — a new place is filled in below: check it, or pick another place.`;
+    }
+    icsNote.textContent = `Filled in from ${fileName} — nothing is added yet. Check the details, then press Add.${where}`;
+    icsNote.hidden = false;
+    title.focus();
+  }
+
   async function submit() {
     const t = title.value.trim();
     if (!t) { title.focus(); return; }
@@ -728,6 +803,7 @@ function quickAddCard({ list, onAdded }) {
       body.completion_required = reqBox.checked;
       await api(`/api/lists/${list.id}/tasks`, { method: "POST", body });
       title.value = "";
+      icsNote.hidden = true;
       reqBox.checked = false;          // the Required toggle resets after each add (§8l)
       form = null;
       clear(panel);
@@ -743,7 +819,7 @@ function quickAddCard({ list, onAdded }) {
 
   return h("div", { class: "card" },
     h("div", { class: "quick-add" }, title, req, addBtn),
-    h("div", { style: "margin-top:8px" }, moreBtn), err, panel);
+    h("div", { class: "quick-add-links" }, moreBtn, icsBtn, icsInput), icsPick, icsNote, err, panel);
 }
 
 // =====================================================================

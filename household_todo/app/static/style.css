@@ -793,3 +793,15 @@ main { padding-bottom: 96px; }                  /* room so the ＋ never covers 
 /* Places: a tap on the name edits it */
 .place-name { cursor: pointer; }
 .place-name:hover { color: var(--accent); }
+
+/* Add a task: More options · From a calendar file (§8p) */
+.quick-add-links { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px; }
+.quick-add-links .link-btn { min-height: 32px; }
+.ics-note { margin-top: 6px; }
+.ics-events { display: flex; flex-direction: column; gap: 6px; max-height: 50vh; overflow: auto; margin-top: 8px; }
+.ics-events[hidden] { display: none; }
+.ics-pick-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ics-event { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; padding: 10px 12px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--card, transparent); color: inherit; font: inherit; cursor: pointer; min-height: 44px; }
+.ics-event:hover, .ics-event:focus-visible { border-color: var(--accent); }
+.ics-event.past { opacity: 0.7; }
