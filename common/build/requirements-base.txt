@@ -5,9 +5,9 @@
 # deliberately (run each app's tests), never as a side effect.
 
 # Every app
-fastapi==0.165.0          # never 0.147–0.161: a bool Form(True) left out of a form came in as False
-uvicorn==0.55.0
-python-multipart==0.0.34
+fastapi==0.168.1          # never 0.147–0.161: a bool Form(True) left out of a form came in as False
+uvicorn==0.58.0
+python-multipart==0.0.36
 
 # Apps that use them
 pillow==13.0.0
@@ -15,10 +15,10 @@ starlette==1.10.0
 jinja2==3.1.6
 pydantic==2.14.4
 httpx==0.29.0
-sqlalchemy==2.0.58
-cryptography==51.0.0
+sqlalchemy==2.0.59
+cryptography==51.0.1
 argon2-cffi==25.1.0
 wsproto==1.3.2
 
 # Tests only (requirements-dev.txt)
-httpx2==2.17.0
+httpx2==2.18.1
