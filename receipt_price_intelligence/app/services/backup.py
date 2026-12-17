@@ -280,5 +280,6 @@ def _import_checked(upload_path: str, admin_id: str, admin_name: str, counts: di
         except OSError:
             pass
 
-    logger.info("Imported a backup: %s", counts)
+    # one string, not the dict: logging treats a lone dict argument as %(name)s values
+    logger.info("Imported a backup: %s", ", ".join(f"{t} {n}" for t, n in counts.items()))
     return {"imported": counts, "safety_copy": os.path.basename(safety), **extra}
