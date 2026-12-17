@@ -373,6 +373,32 @@ def account_upload_prefs(
                          "skip_confirmation": saved["skip_confirmation"]})
 
 
+MAX_ACCOUNT_NOTES = 4000
+
+
+@router.post("/account-notes")
+def account_notes(
+    request: Request,
+    id: int = Form(...),
+    notes: str = Form(""),
+    current: User = Depends(get_current_user),
+    acting: User = Depends(get_acting_user),
+):
+    """The account's notes (the person's own text, shown at the top of its page); empty clears them."""
+    text = notes.replace("\r\n", "\n").strip()
+    if len(text) > MAX_ACCOUNT_NOTES:
+        return notices.form_error(request, templates, acting, _acting_qs(current, acting),
+                                  f"Notes can be at most {MAX_ACCOUNT_NOTES} characters.", f"account?id={id}")
+    with get_db() as conn:
+        cur = conn.execute("UPDATE accounts SET notes = ? WHERE id = ? AND user_id = ? AND deleted_at IS NULL",
+                           (text or None, id, acting.id))
+        if cur.rowcount == 0:
+            return templates.TemplateResponse(request, "not_found.html", {"user": acting}, status_code=404)
+        conn.commit()
+    qs = _acting_qs(current, acting)
+    return RedirectResponse(url=f"account?id={id}{'&' + qs if qs else ''}#account-notes", status_code=303)
+
+
 @router.post("/account-archive")
 def set_account_archived(
     request: Request,
@@ -531,7 +557,7 @@ def account_detail(
         "account_detail.html",
         {
             "user": acting,
-            "account": account,
+            "account": account, "max_notes": MAX_ACCOUNT_NOTES,
             "due": due, "due_label": statement_due.column_label(due), "last_upload": last_upload,
             "due_enabled": statement_due.enabled(), "date_label": statement_due.label,
             "payment": payment, "payment_label": card_payments.column_label(payment),

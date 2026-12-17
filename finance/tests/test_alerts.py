@@ -408,7 +408,7 @@ def test_migration_0031_runs_on_an_old_database(tmp_path, monkeypatch, env):
     tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
     assert {"notify_prefs", "payment_dismissals", "payment_reminders", "subscription_dismissals",
             "subscription_alerts"} <= tables
-    assert c.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 32     # the newest migration
+    assert c.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 33     # the newest migration
     with pytest.raises(sqlite3.IntegrityError):
         with c:
             c.execute("UPDATE accounts SET payment_due_day = 32")

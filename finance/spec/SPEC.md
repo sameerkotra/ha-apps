@@ -361,7 +361,13 @@ No App setting: a household that never uses QFX sees no difference.
   PDF and every transaction with **Remove** — a permanent delete, allowed only
   on an unconfirmed statement, after which the balance check is recomputed.
   **Confirm** sets `confirmed_at`; the statement completes once nothing else is
-  pending. Confirm is also offered in the PDF viewer and on the Uploads row.
+  pending. Confirm is also offered in the PDF viewer (section 16a); the Uploads row and Waiting for you offer
+  **Open PDF** and **Check & confirm** (never a confirm without the PDF).
+- **The same for every upload with a PDF** (statements, utility bills, toll statements): badge **Awaiting
+  confirmation** (checks passed) or **Needs review** (a check failed); actions, in this order, **Open PDF**,
+  **Check & confirm** / **Review**, **Re-extract** where supported (a toll statement: Delete). Each check page
+  (`statement-confirm`, `utility-review`, `toll-review`) ends in the same sticky bar — its figures, **Open PDF**,
+  **Confirm — matches the PDF** — and its form carries `data-review-form="<kind>:<id>"`.
 - **Needs review** (flagged rows and/or a balance mismatch): the Uploads row
   links to `review?statement_id=<id>` — the Review page narrowed to that
   statement (without the parameter it shows everything).
@@ -605,6 +611,9 @@ spending); the other tabs' panels are in the page, `hidden`. One line of help wi
 
 ## 11. Account management, deleting, restoring, purging
 
+- **Notes** (`accounts.notes`, migration 0033; ≤ 4000 characters, empty → NULL): `POST account-notes {id, notes}`
+  (the person's own account; 404 otherwise; 400 longer), shown at the top of the account's page (line breaks
+  kept, never as HTML) with **Add notes** / **Edit notes**.
 - Setup → Accounts: "+ Add account" (collapsed, at the top), then the list with
   type, bank, last 4, preferred upload method, Archive/Unarchive and Delete; the
   **Expected statement** group on Add account and Edit details and the **Next
@@ -920,10 +929,22 @@ checking-account payment).
 - No page links to a raw PDF: "Open PDF" opens `pdf-view` in an in-page modal (or
   as a page), because the HA phone app hands a new-tab link to a browser with no
   session. Pages are PNGs rendered at 200 DPI by `pdf-page`.
-- Highlights money in (green) and money out (red), a bill's total or a toll
-  statement's Grand Totals on every page where printed, lists those pages, and
-  says so when a figure isn't printed. Search box. Confirm when the statement is
-  awaiting confirmation.
+- Highlights what was read, on every page where printed, lists those pages, and says so when a figure isn't
+  found: a statement's money in (green), money out (red) and opening / closing balance (purple); a bill's total
+  (blue), usage (teal, the number as printed, commas ignored) and period start, period end and due date (amber;
+  each date in its usual printed forms — 12/05/2026, 12/5/2026, 12/05/26, Dec 5, 2026, December 5, 2026,
+  5 Dec 2026); a toll statement's Grand Totals (blue). Figures shown, not looked for: a statement's
+  **Transactions** count and period; a toll statement's **Passes**, what they add up to and how many the
+  readings disagree on (with the pre-selected choices). Search box.
+- **Confirm bar** (`_resolve`'s `state`, `notice`, `confirm`, `review`), the same for the three kinds, for the
+  owner while the document waits: the badge, why it needs review, **Confirm — matches the PDF** and the check
+  page's link. Statement: `statement-confirm {id}` while awaiting confirmation (a note when transactions still
+  need review); needs review → only **Review**. Bill: `utility-resolve` with the values as read as hidden fields
+  (meter details included), awaiting or flagged, when it has a cost and both period dates (otherwise only the
+  link). Toll statement: `toll-resolve {id}` — the pre-selected reading of each pass the readings disagree on,
+  said in a note; a Grand Totals difference is noted as acknowledged. Embedded, the form targets `_parent`; when
+  the page holding the modal has `form[data-review-form="<kind>:<id>"]` (the document's own check page),
+  `pdf-view.js` closes the modal and submits that form instead, so the person's edits are what is confirmed.
 - The toolbar (figures, search, Confirm) is a sticky header; page-jump links land
   below it.
 - Pinch-to-zoom (1×–4×) is handled by the page itself — the viewer is often

@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% import "_nav_macros.html" as nav with context %}
-{% block title %}Confirm statement{% endblock %}
+{% block title %}Check & confirm: {{ statement.account_name }}{% endblock %}
 {% block content %}
-{{ nav.page_header("Confirm statement", back=("Upload · Statements", "uploads")) }}
+{{ nav.page_header("Check & confirm: " ~ statement.account_name, back=("Upload · Statements", "uploads")) }}
 
 <div class="card">
     <h3>{{ statement.account_name }} &mdash; {{ statement.original_filename or "statement" }}</h3>
     <p class="hint">
-        Open the PDF (its money in and money out figures are highlighted) and check that they match what was
-        extracted below. Once you confirm, the statement is marked complete and
-        the PDF is deleted.
+        Open the PDF &mdash; its money in, money out and balances are highlighted &mdash; and check them against what
+        was read. You can confirm there or here. Once you confirm, the statement is marked complete and the PDF is
+        deleted.
     </p>
 
     <table class="detail-table detail-wrap">
@@ -69,11 +69,12 @@
     </p>
     {% endif %}
 
-    <form method="post" action="statement-confirm{% if acting_qs %}?{{ acting_qs }}{% endif %}" class="sticky-bar confirm-bar">
+    <form method="post" action="statement-confirm{% if acting_qs %}?{{ acting_qs }}{% endif %}" class="sticky-bar confirm-bar" data-review-form="statement:{{ statement.id }}">
         <input type="hidden" name="id" value="{{ statement.id }}">
         <span class="confirm-figures">
             <span>In <strong>{{ flow.money_in|money }}</strong></span>
             <span>Out <strong>{{ flow.money_out|money }}</strong></span>
+            <span>Transactions <strong>{{ txn_count }}</strong></span>
         </span>
         {% if pdf_available %}
         <button type="button" class="btn-secondary pdf-open-btn" data-pdf-url="pdf-view?kind=statement&amp;id={{ statement.id }}&amp;embed=1{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}">Open PDF</button>

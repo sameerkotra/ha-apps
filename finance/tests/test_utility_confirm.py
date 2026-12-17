@@ -92,7 +92,7 @@ def test_waits_for_confirmation_with_the_meter_corrected(env, fake_xcel):
     assert "Awaiting confirmation" in history and "Check &amp; confirm" in history
     assert f'data-url="utility-reextract?id={bid}' in history
     page = env.get(f"utility-review?id={bid}").text
-    assert "Confirm: Xcel Energy electric bill" in page and "Taken from the bill's own meter table" in page
+    assert "Check &amp; confirm: Xcel Energy electric bill" in page and "Taken from the bill's own meter table" in page
     assert 'name="meter_net_generated_off_peak_kwh" value="76.0"' in page
     # Re-extract from the history's dialog (htmx, id in the address): the page reloads
     r = env.post(f"utility-reextract?id={bid}", data={"notes": "Off-peak generated is 76."}, headers={"HX-Request": "true"})

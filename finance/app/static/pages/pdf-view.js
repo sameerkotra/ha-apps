@@ -11,6 +11,24 @@
         syncToolbarHeight();
         window.addEventListener("resize", syncToolbarHeight);
 
+        // Confirm, inside the modal of the document's own check page (Check & confirm / Review): submit that page's
+        // form, so what the person corrected there is what gets confirmed, not the values as first read.
+        var confirmForm = document.querySelector("form.pdf-confirm[data-review-form]");
+        if (confirmForm && window.parent && window.parent !== window) {
+            confirmForm.addEventListener("submit", function (e) {
+                var pageForm = null;
+                try {
+                    pageForm = window.parent.document.querySelector('form[data-review-form="' +
+                        confirmForm.getAttribute("data-review-form") + '"]');
+                } catch (err) { pageForm = null; }
+                if (!pageForm || pageForm === confirmForm) return;
+                e.preventDefault();
+                var modal = window.parent.document.getElementById("pdf-modal");
+                if (modal) modal.hidden = true;
+                if (pageForm.requestSubmit) pageForm.requestSubmit(); else pageForm.submit();
+            });
+        }
+
         // Start at the first highlighted figure (the containers reserve their height, so this is accurate).
         var hit = document.querySelector(".pdf-hit");
         if (hit) hit.scrollIntoView({ block: "center" });

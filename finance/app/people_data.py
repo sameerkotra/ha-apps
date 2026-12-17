@@ -101,6 +101,13 @@ def _to_32(tables: dict) -> None:
 UPGRADES[31] = _to_32
 
 
+def _to_33(tables: dict) -> None:
+    """Migration 0033: accounts gained notes (none: NULL) — nothing to fill in."""
+
+
+UPGRADES[32] = _to_33
+
+
 class Refused(ValueError):
     """A file (or a row in it) that can't be imported; the message is for the admin."""
 

@@ -3,10 +3,9 @@
 {% block title %}Review: {{ bill.original_filename }}{% endblock %}
 {% block content %}
 {% set awaiting = bill.needs_confirmation and not bill.error_message %}
-{{ nav.page_header(("Confirm" if awaiting else "Review") ~ ": " ~ bill.provider ~ " " ~ (bill.utility_type or "") ~ " bill", back=("Upload · Utility bill", "utilities?tab=upload")) }}
+{{ nav.page_header(("Check & confirm" if awaiting else "Review") ~ ": " ~ bill.provider ~ " " ~ (bill.utility_type or "") ~ " bill", back=("Upload · Utility bill", "utilities?tab=upload")) }}
 <p class="hint">
-    {{ "Check these figures against the bill, correct anything wrong, then Confirm." if awaiting else (bill.error_message or "Flagged for review.") }}
-    {% if bill.pdf_path %}<button type="button" class="debug-link pdf-open-btn" data-pdf-url="pdf-view?kind=utility&amp;id={{ bill.id }}&amp;embed=1{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}">View the source PDF</button> to check.{% endif %}
+    {{ "Open the PDF — the cost, usage and dates are highlighted — correct anything wrong below, then confirm (there or here)." if awaiting else (bill.error_message or "Flagged for review.") }}
 </p>
 {% if bill.corrections %}
 <div class="card hint" id="meter-corrections">
@@ -21,7 +20,7 @@
     it's already right.
 </p>
 
-<form method="post" action="utility-resolve{% if acting_qs %}?{{ acting_qs }}{% endif %}" class="add-account-form">
+<form method="post" action="utility-resolve{% if acting_qs %}?{{ acting_qs }}{% endif %}" class="add-account-form" data-review-form="utility:{{ bill.id }}">
     <input type="hidden" name="id" value="{{ bill.id }}">
     <label>
         Period start
@@ -104,7 +103,8 @@
     <div class="sticky-bar confirm-bar">
         <span class="confirm-figures">{% if bill.cost is not none %}<span>Cost <strong>{{ bill.cost|money }}</strong></span>{% endif %}
             {% if bill.period_start_date %}<span class="hint">{{ bill.period_start_date }} &ndash; {{ bill.period_end_date }}</span>{% endif %}</span>
-        <button type="submit" class="btn-primary">{{ "Confirm" if awaiting else "Confirm & resolve" }}</button>
+        {% if bill.pdf_path %}<button type="button" class="btn-secondary pdf-open-btn" data-pdf-url="pdf-view?kind=utility&amp;id={{ bill.id }}&amp;embed=1{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}">Open PDF</button>{% endif %}
+        <button type="submit" class="btn-primary">Confirm &mdash; matches the PDF</button>
     </div>
 </form>
 

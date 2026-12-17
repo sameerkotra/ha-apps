@@ -82,7 +82,7 @@ def test_migration_0032_renames_income_keeps_home_totals_and_custom_categories_a
 
     env = make_env(tmp=tmp)                      # starts the app on it: 0032 runs
     with env.db() as c:
-        assert c.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 32
+        assert c.execute("SELECT MAX(version) FROM schema_version").fetchone()[0] == 33
         assert c.execute("SELECT COUNT(*) FROM transactions WHERE category = 'Income'").fetchone()[0] == 0
         assert c.execute("SELECT COUNT(*) FROM transactions WHERE category = 'Other income'").fetchone()[0] == 2
         assert c.execute("SELECT category FROM category_rules").fetchone()[0] == "Other income"
@@ -436,7 +436,7 @@ def test_export_and_import_carry_kind_and_an_older_file_imports(env):
     env.insert("custom_categories", user_id="tester", name="Pet Care")
     data = _export(env, pdfs=False)
     with zipfile.ZipFile(io.BytesIO(data)) as z:
-        assert json.loads(z.read("manifest.json"))["schema"] == 32
+        assert json.loads(z.read("manifest.json"))["schema"] == 33
         rows = json.loads(z.read("data/custom_categories.json"))
     assert {(r["name"], r["kind"]) for r in rows} == {("Rental income", "income"), ("Pet Care", "spending")}
     assert _import(env, data, uid="wife").status_code == 200

@@ -1,7 +1,7 @@
 {% extends "pdf_layout_embed.html" if embed else "base.html" %}
 {% block title %}{{ doc.title }}{% endblock %}
 {% block content %}
-{# The statement's PDF as page images, with its own money in / money out (or a bill's total) highlighted. #}
+{# The PDF as page images, with the figures the app read highlighted, and (while it waits for you) Confirm. #}
 <div class="pdf-viewer">
     {% if not embed %}
     <p><a href="{{ doc.back }}{% if acting_qs %}{{ '&' if '?' in doc.back else '?' }}{{ acting_qs }}{% endif %}" class="btn-secondary">&larr; Back</a></p>
@@ -12,6 +12,9 @@
     <p class="alert" role="alert">{{ error }}</p>
     {% else %}
     <div class="pdf-toolbar">
+        {% if doc.facts %}
+        <p class="pdf-facts">{% for label, value in doc.facts %}<span>{{ label }} <strong>{{ value }}</strong></span>{% endfor %}</p>
+        {% endif %}
         {% if summary %}
         <ul class="pdf-summary">
             {% for s in summary %}
@@ -20,11 +23,34 @@
                 <strong>{{ s.label }}</strong> {{ s.amount }}
                 {% if s.pages %}&mdash; found on {{ "page" if s.pages|length == 1 else "pages" }}
                     {% for n in s.pages %}<a href="#pdf-page-{{ n }}" class="pdf-jump">{{ n }}</a>{% endfor %}
-                {% elif s.searched %}&mdash; <span class="pdf-missing">not printed in this PDF as a figure</span>
+                {% elif s.searched %}&mdash; <span class="pdf-missing">not found in this PDF</span>
                 {% endif %}
             </li>
             {% endfor %}
         </ul>
+        {% endif %}
+        {% if doc.card_hint %}<p class="hint">For a credit card, &ldquo;Money in&rdquo; is the payments and credits and &ldquo;Money out&rdquo; the purchases and charges.</p>{% endif %}
+
+        {% if doc.state %}
+        {# Check the highlighted figures, then confirm here — the same for a statement, a bill and a toll statement.
+           Embedded, it submits into the app page holding the modal ("_top" would be HA's own window, which the
+           companion app opens in the phone browser, with no ingress there). Opened from that document's own
+           check page, pdf-view.js submits that page's form instead, so the person's edits are kept. #}
+        <div class="pdf-confirm-bar">
+            <span class="status-badge status-pending_review">{{ "Awaiting confirmation" if doc.state == "awaiting" else "Needs review" }}</span>
+            {% if doc.notice %}<p class="pdf-notice">{{ doc.notice }}</p>{% endif %}
+            {% if doc.confirm %}
+            <form method="post" action="{{ doc.confirm.action }}{% if acting_qs %}?{{ acting_qs }}{% endif %}" class="pdf-confirm"
+                  data-review-form="{{ doc.kind }}:{{ doc.id }}" {% if embed %}target="_parent"{% endif %}>
+                {% for name, value in doc.confirm.fields.items() %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+                <button type="submit" class="btn-primary">Confirm &mdash; matches the PDF</button>
+                {% if doc.review %}<a href="{{ doc.review[1] }}{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}" class="btn-secondary" {% if embed %}target="_parent"{% endif %}>{{ doc.review[0] }}</a>{% endif %}
+            </form>
+            {% if doc.confirm.note %}<p class="hint">{{ doc.confirm.note }}</p>{% endif %}
+            {% elif doc.review %}
+            <p><a href="{{ doc.review[1] }}{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}" class="btn-primary" {% if embed %}target="_parent"{% endif %}>{{ doc.review[0] }}</a></p>
+            {% endif %}
+        </div>
         {% endif %}
 
         <form method="get" action="pdf-view" class="pdf-search">
@@ -41,16 +67,6 @@
                 {% for n in q_pages %}<a href="#pdf-page-{{ n }}" class="pdf-jump">{{ n }}</a>{% endfor %}.
             {% else %}&ldquo;{{ q }}&rdquo; was not found in this PDF.{% endif %}
         </p>
-        {% endif %}
-
-        {% if doc.can_confirm %}
-        {# Embedded, submit into the app page holding the modal; "_top" would be HA's own
-           window, which the companion app opens in the phone browser (no ingress there). #}
-        <form method="post" action="statement-confirm{% if acting_qs %}?{{ acting_qs }}{% endif %}" class="pdf-confirm"
-              {% if embed %}target="_parent"{% endif %}>
-            <input type="hidden" name="id" value="{{ doc.id }}">
-            <button type="submit">Confirm &mdash; matches the PDF</button>
-        </form>
         {% endif %}
     </div>
 

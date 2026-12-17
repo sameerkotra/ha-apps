@@ -6,8 +6,7 @@
 {{ nav.page_header("Review: " ~ (statement.original_filename or "toll statement"), back=("Upload · Toll statement", "tolls?tab=upload")) }}
 <p class="hint">
     This statement was held back because the checks below did not all pass. Compare it with the PDF, settle each difference,
-    and confirm &mdash; nothing is guessed for you.
-    {% if statement.pdf_path %}<button type="button" class="debug-link pdf-open-btn" data-pdf-url="pdf-view?kind=toll&amp;id={{ statement.id }}&amp;embed=1{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}">Open PDF</button>{% endif %}
+    and confirm &mdash; nothing is guessed for you. The PDF (<strong>Open PDF</strong>, below) highlights the Grand Totals.
 </p>
 {% if error %}<p class="alert" role="alert">{{ error }}</p>{% endif %}
 
@@ -32,7 +31,7 @@
     </table>
 </div>
 
-<form method="post" action="toll-resolve{% if acting_qs %}?{{ acting_qs }}{% endif %}">
+<form method="post" action="toll-resolve{% if acting_qs %}?{{ acting_qs }}{% endif %}" data-review-form="toll:{{ statement.id }}">
     <input type="hidden" name="id" value="{{ statement.id }}">
 
     <h2>Passes that differ</h2>
@@ -110,7 +109,8 @@
             <input type="number" step="0.01" min="0" name="printed_total" value="{{ '%.2f'|format(printed) if printed is not none else '' }}"
                    title="The statement's Grand Totals (correct it if both readings got it wrong)">
         </label>
-        <button type="submit" class="btn-primary">Confirm &amp; resolve</button>
+        {% if statement.pdf_path %}<button type="button" class="btn-secondary pdf-open-btn" data-pdf-url="pdf-view?kind=toll&amp;id={{ statement.id }}&amp;embed=1{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}">Open PDF</button>{% endif %}
+        <button type="submit" class="btn-primary">Confirm &mdash; matches the PDF</button>
     </div>
 </form>
 {% endblock %}

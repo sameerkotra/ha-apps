@@ -16,6 +16,21 @@
     {% if account.bank_name or account.account_number_last4 %}<span class="hint">{{ account.bank_name or "" }}{% if account.account_number_last4 %} ····{{ account.account_number_last4 }}{% endif %}</span>{% endif %}
 </p>
 
+<section class="card account-notes" id="account-notes" aria-labelledby="account-notes-title">
+    <h3 id="account-notes-title">Notes</h3>
+    {% if account.notes %}<div class="account-notes-text">{{ account.notes }}</div>
+    {% else %}<p class="hint">No notes yet — anything worth remembering about this account: where its statements come from, a phone number, whose card it is.</p>{% endif %}
+    <details class="inline-toggle"{% if not account.notes %} open{% endif %}>
+        <summary>{{ "Edit notes" if account.notes else "Add notes" }}</summary>
+        <form method="post" action="account-notes{% if acting_qs %}?{{ acting_qs }}{% endif %}">
+            <input type="hidden" name="id" value="{{ account.id }}">
+            <label class="visually-hidden" for="account-notes-input">Notes</label>
+            <textarea id="account-notes-input" name="notes" rows="4" maxlength="{{ max_notes }}" class="account-notes-input">{{ account.notes or "" }}</textarea>
+            <p><button type="submit" class="btn-secondary">Save notes</button></p>
+        </form>
+    </details>
+</section>
+
 <div class="card">
 <table class="detail-table detail-wrap">
     <tr><th>Bank</th><td>{{ account.bank_name or "—" }}</td></tr>

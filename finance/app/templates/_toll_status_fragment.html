@@ -30,7 +30,7 @@
 <span id="tstatus-{{ row.id }}" class="status-cell-stack">
   <span class="status-badge status-pending_review">Needs review</span>
   <span class="status-actions">
-    {% if row.pdf_path %}<button type="button" class="debug-link pdf-open-btn" data-pdf-url="pdf-view?kind=toll&amp;id={{ row.id }}&amp;embed=1{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}">Open PDF</button>{% endif %}
+    {% if row.pdf_path %}<button type="button" class="btn-secondary btn-small pdf-open-btn" data-pdf-url="pdf-view?kind=toll&amp;id={{ row.id }}&amp;embed=1{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}">Open PDF</button>{% endif %}
     <a href="toll-review?id={{ row.id }}{% if acting_qs %}&{{ acting_qs }}{% endif %}" class="btn-secondary btn-small">Review</a>
     {{ delete_form(row, acting_qs) }}
   </span>

@@ -807,6 +807,16 @@ button.debug-link { cursor: pointer; font-family: inherit; }
 .pdf-hit-out { color: #d64545; background: rgba(239, 83, 80, 0.35); }
 .pdf-hit-total { color: #2b6fd6; background: rgba(66, 133, 244, 0.35); }
 .pdf-hit-find { color: #c98a00; background: rgba(255, 213, 79, 0.5); }
+.pdf-hit-balance { color: #7b3fc4; background: rgba(156, 102, 230, 0.3); }
+.pdf-hit-usage { color: #0f8a8a; background: rgba(38, 198, 198, 0.3); }
+.pdf-hit-date { color: #8a5a00; background: rgba(230, 160, 60, 0.3); }
+.pdf-swatch.pdf-hit-balance, .pdf-swatch.pdf-hit-usage, .pdf-swatch.pdf-hit-date { box-shadow: none; mix-blend-mode: normal; border: 1px solid currentColor; }
+.pdf-facts { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; margin: 0 0 0.4rem; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.pdf-confirm-bar { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.5rem 0; padding: 0.5rem 0.6rem; border: 1px solid var(--accent-dim); border-radius: 8px; }
+.pdf-confirm-bar .status-badge { align-self: flex-start; }
+.pdf-confirm-bar .pdf-confirm { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0; }
+.pdf-confirm-bar .hint, .pdf-notice { margin: 0; font-size: 0.85rem; }
+.pdf-notice { color: var(--warn); }
 .pdf-swatch.pdf-hit-in, .pdf-swatch.pdf-hit-out, .pdf-swatch.pdf-hit-total, .pdf-swatch.pdf-hit-find { box-shadow: none; mix-blend-mode: normal; border: 1px solid currentColor; }
 /* The Uploads page modal that holds the viewer in an iframe. */
 .modal-wide .modal-content { width: min(980px, 100%); max-width: none; height: 92vh; max-height: none; padding: 0; display: flex; flex-direction: column; overflow: hidden; }
@@ -1773,3 +1783,9 @@ button.htmx-request, button[aria-busy="true"] { cursor: progress; opacity: 0.7; 
 .inline-label input { width: 7rem; }
 .rule-filters-fold > summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 0.9rem; margin: 0.25rem 0; }
 @media (min-width: 768px) { .rule-filters-fold > summary { display: none; } }
+
+/* An account's notes (its page) */
+.account-notes h3 { margin: 0 0 0.4rem; }
+.account-notes-text { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0.25rem; }
+.account-notes .inline-toggle { margin: 0.25rem 0 0; }
+.account-notes-input { width: 100%; box-sizing: border-box; min-height: 5rem; font: inherit; }

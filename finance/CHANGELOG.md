@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.15.0
+
+- **Checking uploads works the same everywhere**: bank statements, utility bills and toll statements all show
+  **Awaiting confirmation** or **Needs review** with the same buttons — **Open PDF**, **Check & confirm** (or
+  **Review**), **Re-extract** — and the same confirm bar on their check pages. Statements can no longer be
+  confirmed from the list without opening them.
+- **Confirm in the PDF**: every PDF viewer highlights what was read (a statement's money in and out and its
+  opening and closing balances; a bill's total, usage, billing dates and due date; a toll statement's Grand
+  Totals) and has **Confirm — matches the PDF**. Opened from a check page, it confirms what you corrected there.
+- **Number of transactions** next to money in and money out when a statement's PDF is open (passes for a toll
+  statement).
+- **Account notes**: write notes on an account; they show at the top of its page.
+
 ## 1.14.8
 
 - **Updated dependencies:** FastAPI 0.165.0, Uvicorn 0.55.0, python-multipart 0.0.34. Security and bug fixes; nothing changes in how the app works.

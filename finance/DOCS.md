@@ -107,12 +107,26 @@ so the ones at the top are due a statement — its **Next statement** ("Oct 12",
 "Dismissed") when it has an expected date, a card's **Payment due** ("Nov 5 (in 3 days)", "Due today",
 "Was due 2 days ago", "Paid · due Nov 5") when it has a payment due day, and **Transactions** /
 **Upload** buttons. **+ Add account** sits above the list; **Show archived accounts** lists archived ones
-too. Tap a name for the account's page: **Upload** and **Transactions**, its details, its statements by
+too. Tap a name for the account's page: **Upload** and **Transactions**, its **Notes** (your own text —
+where the statements come from, a phone number, whose card it is; **Add notes** / **Edit notes**, kept with
+the account and shown at the top of its page), its details, its statements by
 year (a period opens that statement's transactions), then **Manage**: edit (name, bank, last 4, the
 preferred upload type — any, PDF, CSV or QFX, a reminder on the Upload page, never a block — website,
 **Expected statement** and, for a credit card, **Payment due**), **Archive** and **Delete**.
 
 ### Upload
+**Checking an upload against its PDF** works the same way for bank statements, utility bills and toll
+statements. In the upload lists each one says **Awaiting confirmation** (the checks passed; it waits for your
+OK) or **Needs review** (a check failed), with the same buttons: **Open PDF**, **Check & confirm** (or
+**Review**), and **Re-extract** where the app can read the PDF again. Nothing is confirmed without opening it.
+**Open PDF** highlights what the app read — a statement's money in, money out and opening and closing
+balances; a bill's total, usage, billing dates and due date; a toll statement's Grand Totals — and lists where
+each was found, with the number of transactions (or of passes) and a **Confirm — matches the PDF** button. Opened
+from the Check & confirm or Review page, that button confirms what you corrected there; opened from a list, it
+confirms the values as read (a toll statement keeps the pre-selected reading where its two readings disagree, and
+says so). A statement with transactions still to review, or a bill without its cost or dates, shows the page to
+open instead.
+
 - **Statements** is one page for every kind of bank file. From the top:
   - **Waiting for you**: statements to confirm against the PDF, to review, or that failed (with
     **Restart**), right under the title.

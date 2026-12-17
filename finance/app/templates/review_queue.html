@@ -48,14 +48,14 @@
             <td data-label="Reconciliation" class="col-full">{{ s.balance_mismatch }}</td>
             <td data-label="Source" class="col-full">
                 {% if s.pdf_path %}
-                <button type="button" class="debug-link pdf-open-btn" data-pdf-url="pdf-view?kind=statement&amp;id={{ s.id }}&amp;embed=1{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}">View PDF</button>
+                <button type="button" class="btn-secondary btn-small pdf-open-btn" data-pdf-url="pdf-view?kind=statement&amp;id={{ s.id }}&amp;embed=1{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}">Open PDF</button>
                 {% else %}
                 <span class="hint">PDF not available</span>
                 {% endif %}
             </td>
             <td data-label="" class="col-full row-actions">
                 {% if s.needs_confirmation %}
-                <a href="statement-confirm?id={{ s.id }}{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}" class="btn-secondary">Open PDF &amp; confirm</a>
+                <a href="statement-confirm?id={{ s.id }}{% if acting_qs %}&amp;{{ acting_qs }}{% endif %}" class="btn-secondary">Check &amp; confirm</a>
                 {% else %}
                 <form method="post" action="statement-acknowledge-mismatch{{ q1 }}">
                     <input type="hidden" name="id" value="{{ s.id }}">

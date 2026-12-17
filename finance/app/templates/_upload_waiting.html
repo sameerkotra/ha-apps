@@ -18,11 +18,12 @@
             <span class="status-badge status-pending_review">Awaiting confirmation</span>
             <span class="waiting-actions">
                 {% if s.has_pdf %}<button type="button" class="btn-secondary pdf-open-btn" data-pdf-url="pdf-view?kind=statement&amp;id={{ s.id }}&amp;embed=1{{ amp }}">Open PDF</button>{% endif %}
-                <a href="statement-confirm?id={{ s.id }}{{ amp }}" class="btn-secondary waiting-confirm">Confirm</a>
+                <a href="statement-confirm?id={{ s.id }}{{ amp }}" class="btn-secondary waiting-confirm">Check &amp; confirm</a>
             </span>
             {% elif r.state == "review" %}
             <span class="status-badge status-pending_review">Needs review</span>
             <span class="waiting-actions">
+                {% if s.has_pdf %}<button type="button" class="btn-secondary pdf-open-btn" data-pdf-url="pdf-view?kind=statement&amp;id={{ s.id }}&amp;embed=1{{ amp }}">Open PDF</button>{% endif %}
                 <a href="review?statement_id={{ s.id }}{{ amp }}" class="btn-secondary waiting-review">Review</a>
             </span>
             {% else %}
