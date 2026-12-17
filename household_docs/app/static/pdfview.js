@@ -8,7 +8,7 @@
   const D = window.Docs;
   const { h, toast, openModal, spinner } = D;
   const { mount } = UI;
-  const V = "?v=1.10.3";                       // the app's version (cache busting, checked by the packaging tests)
+  const V = "?v=1.10.4";                       // the app's version (cache busting, checked by the packaging tests)
   const BASE = "vendor/pdfjs/";
   const MAX_BYTES = 50 * 1024 * 1024;         // bigger ones download instead
   const CSS_PER_PT = 96 / 72;                 // PDF points → CSS pixels at 100 %
@@ -207,7 +207,7 @@
       catch (e) { fail(e && e.message && !/import|module/i.test(e.message) ? e.message : "The PDF viewer couldn't start in this browser. Download the PDF instead."); return; }
       if (closed) return;
       task = pdfjs.getDocument({
-        data, isEvalSupported: false, enableXfa: false, useWasm: false,
+        data, enableXfa: false, useWasm: false,   // no rendererSrc: pages are drawn on this page, not in a second worker
         wasmUrl: abs(BASE + "wasm/"), cMapUrl: abs(BASE + "cmaps/"), cMapPacked: true,
         standardFontDataUrl: abs(BASE + "standard_fonts/"),
       });

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.10.4
+
+- **Updated dependencies:** PDF.js 6.5.438 for the PDF viewer (robustness fixes, among them one for a PDF form that could keep the browser busy; this version no longer has any code-generating path at all), FastAPI 0.168.1, Uvicorn 0.58.0, python-multipart 0.0.36. Nothing changes in how the app works.
+
 ## 1.10.3
 
 - **Updated dependencies:** httpx 0.29.0, python-multipart 0.0.34, FastAPI 0.165.0, Uvicorn 0.55.0. Security and bug fixes; nothing changes in how the app works.

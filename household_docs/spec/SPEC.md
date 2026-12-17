@@ -1889,8 +1889,8 @@ with reminders on documents (Household Vault already does expiry reminders for w
   version). The bytes come from the ordinary download route (`GET /api/nodes/{id}/file`, the same access check,
   read through the checked descriptor of §3.3) as data; nothing new on the server.
 - **Safe on Home Assistant's address**: the PDF is never a page or an `<object>`; PDF.js parses it in its worker and
-  draws onto canvases. `isEvalSupported: false` (no generated code — the fix for CVE-2024-4367's kind of font
-  trick), no scripting (no sandbox build shipped), no XFA, no annotation or text layers (links and forms are only
+  draws onto canvases. No generated code (PDF.js 6.5 has no `eval` path left, so CVE-2024-4367's kind of font
+  trick has nothing to reach), no renderer worker (`rendererSrc` is never set), no scripting (no sandbox build shipped), no XFA, no annotation or text layers (links and forms are only
   pictures), `useWasm: false` (the page's CSP has no `wasm-unsafe-eval`; the JavaScript decoders are used). Works
   under the page's unchanged CSP (§3.3): the module and worker are `'self'`; fonts are loaded from bytes.
 - **Light on memory**: pages within about a screen and a half of the view are drawn (at the screen's pixel ratio, at
