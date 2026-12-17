@@ -9,6 +9,8 @@
 // escaper (quotes too, so it is safe inside attribute values as well). Global so every page's
 // inline scripts share one copy.
 window.escapeHtml = UI.escapeHtml;
+// The classes the shared dialogs (UI.confirmDialog, person-data.js) give their buttons: this app has no .btn-ghost.
+UI.buttonClasses = { primary: "btn-primary", ghost: "btn-secondary", danger: "btn-danger" };
 
 (function () {
     "use strict";
@@ -302,7 +304,7 @@ window.escapeHtml = UI.escapeHtml;
         var d = e.target;
         if (!d || d.tagName !== "DETAILS" || !d.matches(".row-menu, .rule-edit")) return;
         d.classList.remove("menu-up");
-        if (!d.open || window.matchMedia("(max-width: 767px)").matches) return;
+        if (!d.open || window.matchMedia("(max-width: 760px)").matches) return;
         var body = d.querySelector(MENU_BODY);
         var summary = d.querySelector("summary");
         if (!body || !summary) return;

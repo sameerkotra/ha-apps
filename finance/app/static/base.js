@@ -233,17 +233,33 @@
         }
     });
 
+    // Messages and questions in the app's own toasts and dialogs (static/common/ui.js), never the browser's alert /
+    // confirm boxes: those look foreign inside the Home Assistant app, and some phone web views don't show them.
+    // common/ui.js loads deferred, so these only reach for window.UI when they're used (after a click or a submit).
+    function toast(msg, isError) {
+        if (window.UI && UI.toast) UI.toast(msg, { error: !!isError, wrap: true, role: isError ? "alert" : "status" });
+    }
+    function ask(title, message, okLabel, danger) {
+        return UI.confirmDialog(title, message, { okLabel: okLabel || "OK", danger: !!danger, focusOk: true, modal: { escape: "top" } });
+    }
+    window.financeToast = toast;
+
     function submitBulkAction(wrap, action) {
         var ids = Array.prototype.slice.call(wrap.querySelectorAll(".bulk-select:checked"))
             .map(function (cb) { return cb.dataset.id; });
         if (ids.length === 0) {
-            alert("Select at least one transaction first.");
+            toast("Select at least one transaction first.", true);
             return;
         }
-        if (action === "delete" && !confirm("Delete " + ids.length + " transaction(s)? An admin can restore them from Recently deleted for 30 days.")) {
+        if (action === "delete") {
+            ask("Delete transactions?", "Delete " + ids.length + " transaction(s)? An admin can restore them from Recently deleted for 30 days.",
+                "Delete", true).then(function (ok) { if (ok) sendBulkAction(wrap, action, ids); });
             return;
         }
+        sendBulkAction(wrap, action, ids);
+    }
 
+    function sendBulkAction(wrap, action, ids) {
         var body = new URLSearchParams();
         body.set("ids", ids.join(","));
         body.set("action", action);
@@ -260,19 +276,19 @@
         }).then(function (resp) {
             if (resp.status === 400) {
                 return resp.json().then(function (data) {
-                    alert(data.error || "Bulk action failed.");
+                    toast(data.error || "Bulk action failed.", true);
                 });
             }
             // Anything else that is not a success (an expired session, a
             // 405/500 error page) must not be navigated to as if the
             // action had worked - that left the page looking stuck.
             if (!resp.ok) {
-                alert("The bulk action did not go through (status " + resp.status + "). Reload the page and try again.");
+                toast("The bulk action did not go through (status " + resp.status + "). Reload the page and try again.", true);
                 return;
             }
             window.location.href = resp.url;
         }).catch(function () {
-            alert("Something went wrong submitting that bulk action.");
+            toast("Something went wrong submitting that bulk action.", true);
         });
     }
     window.submitBulkAction = submitBulkAction;
@@ -294,9 +310,22 @@
         }, true);
     }
 
-    // <form data-confirm="Question?">: ask before submitting.
+    // <form data-confirm="Question?">: ask in the app's dialog before submitting. The first submit is held; OK submits
+    // again (same button, so its name/value go too) and that second one passes. The OK button says what the form's
+    // own button says ("Delete", "Remove", …) and is red when that button is.
     on("submit", "form[data-confirm]", function (form, e) {
-        if (!confirm(form.getAttribute("data-confirm"))) e.preventDefault();
+        if (form.getAttribute("data-confirmed") === "1") { form.removeAttribute("data-confirmed"); return; }
+        e.preventDefault();
+        var submitter = e.submitter && e.submitter.form === form ? e.submitter : form.querySelector("[type=submit]");
+        var label = submitter ? (submitter.textContent || submitter.value || "").trim() : "";
+        var danger = !!(submitter && /\bbtn-danger\b/.test(submitter.className));
+        ask("Are you sure?", form.getAttribute("data-confirm"), label && label.length <= 24 ? label : "OK", danger).then(function (ok) {
+            if (!ok) return;
+            form.setAttribute("data-confirmed", "1");
+            if (form.requestSubmit) form.requestSubmit(e.submitter && e.submitter.form === form ? e.submitter : undefined);
+            else { form.removeAttribute("data-confirmed"); form.submit(); }
+            setTimeout(function () { form.removeAttribute("data-confirmed"); }, 0);   // a submit the browser refused
+        });
     });
 
     // <select data-autosubmit="a b">: submit the form on change (after disabling the named fields, if any).
@@ -364,7 +393,7 @@
 
     // <details data-desktop-open>: a fold only on phones (Categories → Rules' filters); open on wider screens.
     (function () {
-        var wide = window.matchMedia ? window.matchMedia("(min-width: 768px)") : null;
+        var wide = window.matchMedia ? window.matchMedia("(min-width: 761px)") : null;
         function sync() {
             if (!wide || !wide.matches) return;
             document.querySelectorAll("details[data-desktop-open]").forEach(function (d) { d.open = true; });

@@ -16,7 +16,7 @@
     var qs = "";
     try { qs = JSON.parse(dataEl.getAttribute("data-acting-qs")) || ""; } catch (e) { qs = ""; }
     function api(path) { return path + (qs ? (path.indexOf("?") < 0 ? "?" : "&") + qs : ""); }
-    var phone = window.matchMedia ? window.matchMedia("(max-width: 767px)") : { matches: false };
+    var phone = window.matchMedia ? window.matchMedia("(max-width: 760px)") : { matches: false };
 
     function esc(s) {
         return String(s === null || s === undefined ? "" : s).replace(/[&<>"']/g, function (c) {

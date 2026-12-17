@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.16.0
+
+- **Questions and messages in the app's own style**: every "Delete …?" question (rules, reports, cars, bills, statements, transfers, bulk delete …) and the bulk-action messages now use the app's own dialog and notices instead of the browser's pop-up boxes, which looked out of place in the Home Assistant app (and some phone web views didn't show them at all). The dialog's button repeats the form's own ("Delete", "Remove") and is red when that one is.
+- **📝 on the Accounts list**: an account with notes shows 📝 next to its name; hovering shows the start of the notes and a tap opens them on the account page.
+- **Phone layout from 760 px**, like the other household apps (was 767 px).
+- **Updated libraries:** htmx 2.0.11 (bug fixes), FastAPI 0.168.1, Uvicorn 0.58.0, python-multipart 0.0.36. Security and bug fixes.
+
 ## 1.15.0
 
 - **Checking uploads works the same everywhere**: bank statements, utility bills and toll statements all show

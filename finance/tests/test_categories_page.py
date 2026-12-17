@@ -579,8 +579,8 @@ def test_on_a_phone_rows_are_cards_and_add_and_edit_open_as_full_width_sheets():
                      r"right: 0; bottom: 0;", phone)
     assert "min-height: 44px" in phone                                  # big touch targets
     assert ".rule-chips .chip-group { flex-wrap: wrap; overflow-x: visible; }" in phone   # no sideways chips
-    # the app's phone table pattern (every statements-table row becomes a card under 768px)
-    assert re.search(r"@media \(max-width: 767px\) \{.*?table, thead, tbody, tr \{ display: block; width: 100%; \}", css, re.S)
+    # the app's phone table pattern (every statements-table row becomes a card at 760px and under, like the other apps)
+    assert re.search(r"@media \(max-width: 760px\) \{.*?table, thead, tbody, tr \{ display: block; width: 100%; \}", css, re.S)
     html = open(os.path.join(APP, "app", "templates", "categories.html"), encoding="utf-8").read()
     assert html.count('class="statements-table cat-table"') == 1 and 'class="statements-table rules-table"' in html
     assert "table-scroll" not in html.split('id="panel-rules"')[1]        # the rules table never scrolls sideways

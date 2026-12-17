@@ -126,3 +126,27 @@ def test_account_notes(env):
     with env.db() as c:
         assert c.execute("SELECT notes FROM accounts WHERE id=?", (a,)).fetchone()[0] is None
         assert c.execute("SELECT notes FROM accounts WHERE id=?", (other,)).fetchone()[0] is None
+
+
+def test_no_browser_pop_ups_in_the_pages():
+    # alert / confirm / prompt look foreign in the Home Assistant app and some phone web views don't show them: the
+    # app's own toasts and dialog (static/common/ui.js) are used instead
+    import re
+    from pathlib import Path
+    static = Path(__file__).resolve().parents[1] / "app" / "static"
+    popup = re.compile(r"(?<![.\w])(?:alert|confirm|prompt)\(")
+    for js in list(static.glob("*.js")) + list((static / "pages").glob("*.js")):
+        if js.name == "htmx.min.js":
+            continue
+        assert popup.findall(js.read_text(encoding="utf-8")) == [], js.name
+    base = (static / "base.js").read_text(encoding="utf-8")
+    assert "UI.confirmDialog(" in base and 'on("submit", "form[data-confirm]"' in base
+    assert 'data-confirmed' in base                       # OK submits the form again, and that submit passes
+
+
+def test_accounts_list_marks_accounts_with_notes(env):
+    a, b = env.account(), env.account(name="No notes")
+    assert env.post("account-notes", data={"id": a, "notes": "Joint with <b>Asha</b>"}).status_code == 303
+    page = env.get("accounts").text
+    assert page.count('class="acct-notes-flag"') == 1 and f'href="account?id={a}#account-notes"' in page
+    assert "<b>Asha</b>" not in page and "Joint with &lt;b&gt;Asha&lt;/b&gt;" in page

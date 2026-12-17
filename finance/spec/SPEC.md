@@ -537,7 +537,7 @@ spending); the other tabs' panels are in the page, `hidden`. One line of help wi
   category listed with it (`to_N`, with its source and rule), and only rows that are still the person's sortable
   income.
 - **F. Colours**: section 9.
-- **G. Phone** (≤ 767 px): the tabs stay at the top; category and rule rows are cards (the app's phone table
+- **G. Phone** (≤ 760 px): the tabs stay at the top; category and rule rows are cards (the app's phone table
   pattern); Add, Edit and the ⋯ menu open as full-width sheets from the bottom (`position: fixed`) with 44 px touch
   targets, a dimmed backdrop, Close and Esc; nothing scrolls sideways at 390 px (the chips wrap). At 1280 px the ⋯
   menu and Edit open as small panels under their buttons; no sideways scroll either.
@@ -613,7 +613,8 @@ spending); the other tabs' panels are in the page, `hidden`. One line of help wi
 
 - **Notes** (`accounts.notes`, migration 0033; ≤ 4000 characters, empty → NULL): `POST account-notes {id, notes}`
   (the person's own account; 404 otherwise; 400 longer), shown at the top of the account's page (line breaks
-  kept, never as HTML) with **Add notes** / **Edit notes**.
+  kept, never as HTML) with **Add notes** / **Edit notes**. The Accounts list shows 📝 after the name of an
+  account with notes (`title` = the first 200 characters, a link to `account?id=…#account-notes`).
 - Setup → Accounts: "+ Add account" (collapsed, at the top), then the list with
   type, bank, last 4, preferred upload method, Archive/Unarchive and Delete; the
   **Expected statement** group on Add account and Edit details and the **Next
