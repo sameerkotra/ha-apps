@@ -1,6 +1,6 @@
-fastapi==0.165.0
-uvicorn==0.55.0
-python-multipart==0.0.34
-cryptography==51.0.0
+fastapi==0.168.1
+uvicorn==0.58.0
+python-multipart==0.0.36
+cryptography==51.0.1
 # Argon2d for KeePassXC files (its default); Argon2id also comes from cryptography.
 argon2-cffi==25.1.0
