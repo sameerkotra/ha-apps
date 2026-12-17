@@ -56,6 +56,11 @@ const errorMessage = UI.errorMessage;
 const api = UI.makeApi({ url: (path, opts) => (opts.asSelf ? path : withUser(path)).replace(/^\//, "") });
 
 // ---------- toasts & modals (common/ui.js) ----------
+// Questions in the app's own dialog, never the browser's confirm box: it looks foreign inside the Home
+// Assistant app, and some phone web views don't show it at all. Resolves true for OK, false for Cancel / Esc.
+function ask(title, message, okLabel = "OK", danger = false) {
+  return UI.confirmDialog(title, message, { okLabel, danger, focusOk: true, modal: { escape: "stack" } });
+}
 function toast(msg, isError = false) { UI.toast(msg, { error: isError, ms: isError ? 6000 : 3000 }); }
 function fail(e) { toast(e && e.message ? e.message : String(e), true); }
 
@@ -702,7 +707,7 @@ function openTaskModal(task, { onSaved = () => {} } = {}) {
     } catch (e) { err.textContent = e.message; save.disabled = false; }
   });
   del.addEventListener("click", async () => {
-    if (!confirm(`Delete “${task.title}”? This can't be undone.`)) return;
+    if (!(await ask("Delete task?", `Delete “${task.title}”? This can't be undone.`, "Delete", true))) return;
     try { await api(`/api/tasks/${task.id}`, { method: "DELETE" }); changed = true; modal.close(); toast("Deleted"); }
     catch (e) { err.textContent = e.message; }
   });
@@ -1112,7 +1117,7 @@ async function renderListDetail(list, box, { onCounts = () => {}, onRenamed = ()
   const del = async () => {
     const open = list.openCount ? ` (${list.openCount} open task${list.openCount === 1 ? "" : "s"})` : "";
     const undo = list.kind === "shared" ? " An admin can bring it back within 30 days (Admin → Storage)." : " This can't be undone.";
-    if (!confirm(`Delete the list “${list.name}” and every task in it${open}?${undo}`)) return;
+    if (!(await ask("Delete list?", `Delete the list “${list.name}” and every task in it${open}?${undo}`, "Delete list", true))) return;
     try { await api(`/api/lists/${listId}`, { method: "DELETE" }); toast("List deleted"); onDeleted(); } catch (e) { fail(e); }
   };
 
@@ -1902,7 +1907,7 @@ function turnPicker(it, e, again) {
 }
 
 function scheduleDeleteQuestion(it) {
-  return `Delete “${it.name}”?` + (it.published ? `\n\nIts Home Assistant entity (${it.entityId}) will be removed too.` : "");
+  return `Delete “${it.name}”?` + (it.published ? ` Its Home Assistant entity (${it.entityId}) will be removed too.` : "");
 }
 
 function openScheduleForm(item, onSaved) {
@@ -2098,7 +2103,7 @@ function openScheduleForm(item, onSaved) {
     err, h("div", { class: "actions" }, editing ? delBtn : null, save));
   const modal = openModal(editing ? "Edit schedule item" : "New schedule item", form);
   delBtn.addEventListener("click", async () => {
-    if (!confirm(scheduleDeleteQuestion(item))) return;
+    if (!(await ask("Delete from the schedule?", scheduleDeleteQuestion(item), "Delete", true))) return;
     try { await api(`/api/schedule/${item.id}`, { method: "DELETE" }); modal.close(); toast("Deleted"); onSaved(); } catch (e) { err.textContent = e.message; }
   });
 
@@ -2118,7 +2123,7 @@ function openScheduleForm(item, onSaved) {
       rotation: !forSel.value && turns.length ? [...turns] : null,
     };
     if (body.rotation && body.rotation.length < 2) { err.textContent = "Taking turns needs at least two people."; return; }
-    if (editing && (rule !== originalRule || anchor.value !== originalAnchor) && !confirm("Changing the repeat rule or first occurrence clears this item's skips and moves. Continue?")) return;
+    if (editing && (rule !== originalRule || anchor.value !== originalAnchor) && !(await ask("Change the repeat?", "Changing the repeat rule or first occurrence clears this item's skips and moves. Continue?", "Change it", false))) return;
     save.disabled = true;
     try {
       body.place_id = await place.resolve();
@@ -2229,7 +2234,7 @@ function placeRow(p, again) {
   };
   const del = async () => {
     const msg = p.usageCount ? `${p.usageCount} task${p.usageCount === 1 ? "" : "s"} will lose their reference to it.` : "No tasks use it.";
-    if (!confirm(`Delete “${p.name}”? ${msg}`)) return;
+    if (!(await ask("Delete place?", `Delete “${p.name}”? ${msg}`, "Delete", true))) return;
     try { await api(`/api/places/${p.id}`, { method: "DELETE" }); await refreshPlaces(); toast("Deleted"); again(); } catch (e) { fail(e); }
   };
   // a tap on the name edits it; Open in maps stays on the row, the rest is under ⋯
@@ -2447,7 +2452,7 @@ async function typesCard() {
         h("button", { class: "icon-btn", type: "button", title: "Edit", "aria-label": `Edit ${t.name}`, onclick: () => typeForm(t, again) }, "✎"),
         h("button", { class: "icon-btn danger", type: "button", title: "Delete", "aria-label": `Delete ${t.name}`, onclick: async () => {
           const msg = t.usageCount ? `${t.usageCount} task${t.usageCount === 1 ? "" : "s"} will become untyped.` : "No tasks use it.";
-          if (!confirm(`Delete the type “${t.name}”? ${msg}`)) return;
+          if (!(await ask("Delete type?", `Delete the type “${t.name}”? ${msg}`, "Delete", true))) return;
           try { await api(`/api/task-types/${t.id}`, { method: "DELETE" }); toast("Deleted"); again(); } catch (e) { fail(e); }
         } }, "🗑")))));
     if (!state.types.length) mount(list, h("div", { class: "empty" }, "No types yet."));
@@ -2554,7 +2559,7 @@ async function renderAppSettings(box) {
         // like Household Chat's files folder — refused / confirmed as Check says; never moves files
         const info = await folder.check();
         if (!info || info.refused) return null;
-        if (info.needsConfirm && !confirm(info.message + "\n\nUse this folder anyway?")) return null;
+        if (info.needsConfirm && !(await ask("Use this folder?", info.message + " Use this folder anyway?", "Use it anyway", false))) return null;
         body.confirm = !!info.needsConfirm;
       }
       return body;
@@ -2620,7 +2625,7 @@ function renderStorage(box) {
   btn.addEventListener("click", async () => {
     err.textContent = "";
     if (!file.files.length) { err.textContent = "Choose a .db backup file first."; return; }
-    if (!confirm("This REPLACES the whole Household Todo database with the uploaded file — every list, task, place, schedule item and App setting. There is no merge and no undo.\n\nContinue?")) return;
+    if (!(await ask("Replace the database?", "This REPLACES the whole Household Todo database with the uploaded file — every list, task, place, schedule item and App setting. There is no merge and no undo. Continue?", "Replace everything", true))) return;
     const fd = new FormData();
     fd.append("file", file.files[0]);
     btn.disabled = true;
@@ -2649,7 +2654,7 @@ function renderStorage(box) {
         drawBin();
       });
       forget.addEventListener("click", async () => {
-        if (!confirm(`Delete “${l.name}” and its ${l.taskCount} task${l.taskCount === 1 ? "" : "s"} for good? Its tasks' files move to the files folder's _deleted folder.`)) return;
+        if (!(await ask("Delete for good?", `Delete “${l.name}” and its ${l.taskCount} task${l.taskCount === 1 ? "" : "s"} for good? Its tasks' files move to the files folder's _deleted folder.`, "Delete for good", true))) return;
         forget.disabled = true;
         try { await adminApi(`/api/admin/deleted-lists/${encodeURIComponent(l.id)}`, { method: "DELETE" }); toast("Deleted"); }
         catch (e) { fail(e); }

@@ -280,7 +280,7 @@ async function openMaintItem(it, again) {
       hist.length ? h("div", null, hist.map((r) => historyRow(r, reload, { showItem: false }))) : h("div", { class: "hint" }, "Not marked done yet."),
       h("div", { class: "actions" },
         h("button", { class: "btn-danger", type: "button", onclick: async () => {
-          if (!confirm(`Delete “${it.name}” and its history?` + (it.files.length || hist.some((r) => r.files.length) ? "\n\nIts files move to _deleted in the files folder (kept 30 days)." : ""))) return;
+          if (!(await ask("Delete upkeep item?", `Delete “${it.name}” and its history?` + (it.files.length || hist.some((r) => r.files.length) ? " Its files move to _deleted in the files folder (kept 30 days)." : ""), "Delete", true))) return;
           try { await api(`/api/maintenance/items/${it.id}`, { method: "DELETE" }); changed = true; modal.close(); toast("Deleted"); }
           catch (e) { fail(e); }
         } }, "🗑 Delete")));
@@ -292,7 +292,7 @@ function historyRow(r, onChange, opts = {}) {
   const undo = r.latest ? h("button", { class: "btn-ghost btn-small", type: "button", title: "Take back this Mark done" }, "↶ Undo") : null;
   if (undo) {
     undo.addEventListener("click", async () => {
-      if (!confirm(`Undo marking “${r.itemName}” done on ${fmtDate(r.date, { year: true })}?` + (r.files.length ? " Its files move to _deleted." : ""))) return;
+      if (!(await ask("Undo done?", `Undo marking “${r.itemName}” done on ${fmtDate(r.date, { year: true })}?` + (r.files.length ? " Its files move to _deleted." : ""), "Undo", false))) return;
       undo.disabled = true;
       try { await api(`/api/maintenance/items/${r.itemId}/undo`, { method: "POST", body: {} }); toast("Undone"); onChange(); }
       catch (e) { fail(e); undo.disabled = false; }
@@ -640,7 +640,7 @@ function filesBox({ files, owner, onChange, readOnly = false }) {
     if (del) {
       del.addEventListener("click", async (e) => {
         e.preventDefault();
-        if (!confirm(`Delete ${f.name}? It moves to _deleted in the files folder for 30 days.`)) return;
+        if (!(await ask("Delete file?", `Delete ${f.name}? It moves to _deleted in the files folder for 30 days.`, "Delete", true))) return;
         try { await api(`/api/maintenance/files/${f.id}`, { method: "DELETE" }); toast("Deleted"); onChange(); } catch (err) { fail(err); }
       });
     }
@@ -791,7 +791,7 @@ function taskFileRow(task, f, changed) {
   const keepBox = h("input", { type: "checkbox", checked: !!f.keepAfterDone });
   keepBox.addEventListener("change", async () => {
     const on = keepBox.checked;
-    if (!on && task.completed && !confirm(`This task is done: without Keep, ${f.name} goes now (to _deleted for 30 days).`)) { keepBox.checked = true; return; }
+    if (!on && task.completed && !(await ask("Remove the file now?", `This task is done: without Keep, ${f.name} goes now (to _deleted for 30 days).`, "Remove now", true))) { keepBox.checked = true; return; }
     try { await patch({ keepAfterDone: on }); toast(on ? "Kept when the task is done" : "Goes when the task is done"); if (!on && task.completed) changed(); }
     catch (e) { keepBox.checked = !on; fail(e); }
   });
@@ -822,7 +822,7 @@ function taskFileRow(task, f, changed) {
     input.select();
   });
   del.addEventListener("click", async () => {
-    if (!confirm(`Remove ${f.name} from this task? It moves to _deleted in the files folder for 30 days.`)) return;
+    if (!(await ask("Remove file?", `Remove ${f.name} from this task? It moves to _deleted in the files folder for 30 days.`, "Remove", true))) return;
     try { await api(`/api/tasks/${encodeURIComponent(task.id)}/files/${encodeURIComponent(f.id)}`, { method: "DELETE" }); toast("Removed"); changed(); }
     catch (e) { fail(e); }
   });
@@ -961,7 +961,7 @@ function customSuggestionsCard(a, again) {
     h("span", null,
       h("button", { class: "icon-btn", type: "button", title: "Edit", "aria-label": `Edit ${s.name}`, onclick: () => customSuggestionForm(s, a, again) }, "✎"),
       h("button", { class: "icon-btn danger", type: "button", title: "Delete", "aria-label": `Delete ${s.name}`, onclick: async () => {
-        if (!confirm(`Delete the suggestion “${s.name}”? Items already added from it stay.`)) return;
+        if (!(await ask("Delete suggestion?", `Delete the suggestion “${s.name}”? Items already added from it stay.`, "Delete", true))) return;
         try { await adminApi(`/api/admin/maintenance/suggestions/${s.id}`, { method: "DELETE" }); toast("Deleted"); again(); } catch (e) { fail(e); }
       } }, "🗑"))));
   return h("div", { class: "card" }, h("h3", null, "Our own suggestions"),
@@ -1037,7 +1037,7 @@ function maintFolderControl(page, folder) {
         try { paintStatus(await adminApi("/api/admin/maintenance/files/check", { method: "POST", body: {} })); } catch (e) { fail(e); }
       } }, "Check again"),
       !s.online ? [" · ", h("button", { class: "link-btn", type: "button", onclick: async () => {
-        if (!confirm("Set this folder up for the app's files (creating what the app needs)?")) return;
+        if (!(await ask("Set up this folder?", "Set this folder up for the app's files (creating what the app needs)?", "Set it up", false))) return;
         try { paintStatus(await adminApi("/api/admin/maintenance/files/check", { method: "POST", body: { useThisFolder: true, confirm: true } })); } catch (e) { fail(e); }
       } }, "Use this folder")] : null]));
   if (page.data.maintenanceFiles) paintStatus(page.data.maintenanceFiles);

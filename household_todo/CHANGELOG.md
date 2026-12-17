@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.10.0
+
+- **Questions in the app's own dialog**: deleting a task, list, place, type, file or upkeep item, changing a repeat, replacing the database and the other "Are you sure?" questions now use the app's own dialog instead of the browser's pop-up box, which looked out of place in the Home Assistant app (and some phone web views didn't show it at all). The button says what happens ("Delete list", "Remove now", "Set it up") and is red when something goes away; Esc or Cancel keeps things as they were.
+- **Updated dependencies:** FastAPI 0.168.1, Uvicorn 0.58.0, python-multipart 0.0.36. Security and bug fixes.
+
 ## 2.9.0
 
 - **A task from a calendar file**: in a list's Add-a-task box, **📅 From a calendar file** reads an `.ics` (an invite,
