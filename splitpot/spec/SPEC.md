@@ -23,8 +23,8 @@ splitpot/
 ├── config.yaml  Dockerfile  .dockerignore  README.md (app store page)  DOCS.md (Documentation tab: the user guide)
 ├── CHANGELOG.md           # shown in Home Assistant's update dialog
 ├── icon.png (128×128)  logo.png (250×100)
-├── requirements.txt       # fastapi==0.165.0, uvicorn[standard]==0.53.0, python-multipart==0.0.34
-├── requirements-dev.txt   # -r requirements.txt + httpx2==2.17.0 (TestClient)
+├── requirements.txt       # fastapi==0.168.1, uvicorn==0.58.0, python-multipart==0.0.36
+├── requirements-dev.txt   # -r requirements.txt + httpx2==2.18.1 (TestClient)
 ├── translations/en.yaml   # option names/descriptions
 ├── app/__init__.py
 ├── app/main.py            # entire backend
