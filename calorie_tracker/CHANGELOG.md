@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.8.0
+
+- **Messages and questions in the app's own style**: "Delete this weigh-in?", "Goals saved.", "Type what you ate." and the rest now appear as the app's own dialog and notices instead of the browser's pop-up boxes, which looked out of place in the Home Assistant app (and some phone web views didn't show them at all). The dialog's Delete button is red; Esc or Cancel keeps things as they were. AI estimate with an empty name box now says to type the food first instead of asking in a separate box.
+- **Updated dependencies:** FastAPI 0.168.1, Uvicorn 0.58.0, python-multipart 0.0.36. Security and bug fixes.
+
 ## 2.7.1
 
 - **Updated dependencies:** FastAPI 0.165.0, Uvicorn 0.55.0, python-multipart 0.0.34. Security and bug fixes; nothing changes in how the app works.

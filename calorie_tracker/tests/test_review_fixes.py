@@ -548,7 +548,7 @@ class PageHandling(unittest.TestCase):
         self.assertIn("deleteLogEntry(l)", self.js)
         body = self.js[self.js.index("async function deleteLogEntry"):]
         body = body[:body.index("\n}\n")]
-        self.assertIn("confirm(", body)
+        self.assertIn("askToConfirm(", body)      # the app's own dialog, not the browser's confirm()
         self.assertIn("loadHistory()", body)
 
     def test_date_change_skips_the_picker_and_charts_redraw(self):
@@ -573,3 +573,18 @@ class PageHandling(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NoBrowserPopUps(unittest.TestCase):
+    """Messages and questions use the app's toasts and dialogs: the browser's own alert / confirm / prompt boxes look
+    foreign in the Home Assistant app and some phone web views don't show them."""
+
+    def test_app_js_has_no_alert_confirm_or_prompt(self):
+        import re
+        js = (Path(__file__).resolve().parents[1] / "app" / "static" / "app.js").read_text(encoding="utf-8")
+        self.assertEqual(re.findall(r"(?<![.\w])(?:alert|confirm|prompt)\(", js), [])
+
+    def test_page_has_the_toast_and_dialog_roots(self):
+        html = (Path(__file__).resolve().parents[1] / "app" / "static" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('id="toastRoot"', html)
+        self.assertIn('id="modalRoot"', html)

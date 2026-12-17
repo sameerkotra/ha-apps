@@ -59,9 +59,16 @@ function withErrors(fn) {
     try {
       return await fn(...args);
     } catch (err) {
-      alert(err.message || "Something went wrong.");
+      toast(err.message || "Something went wrong.", true);
     }
   };
+}
+
+// Messages and questions in the app's own toasts and dialogs, never the browser's alert / confirm / prompt boxes:
+// those look foreign inside the Home Assistant app, and some phone web views don't show them at all.
+function toast(msg, isError = false) { UI.toast(msg, { error: isError, wrap: true, role: isError ? "alert" : "status" }); }
+function askToConfirm(title, message, okLabel = "Delete") {
+  return UI.confirmDialog(title, message, { okLabel, danger: true, focusOk: true, modal: { escape: "top" } });
 }
 function $all(sel) { return document.querySelectorAll(sel); }
 
@@ -424,7 +431,7 @@ function renderUsersTab() {
             await api(`/api/users/${encodeURIComponent(u.id)}`, { method: "PUT", body: JSON.stringify({ enabled }) });
             await loadUsers();
           } catch (err) {
-            alert("Could not update user: " + err.message);
+            toast("Could not update user: " + err.message, true);
             input.checked = !enabled;
           }
         }, { label: `${u.name} in the switcher` })),
@@ -1119,7 +1126,7 @@ PHONE.addEventListener("change", () => { renderFoodLog(); if (state.savedFoods) 
 
 async function deleteLogEntry(entry) {
   if (!entry) return;
-  if (!confirm(`Delete "${entry.food_name}" from the log?`)) return;
+  if (!(await askToConfirm("Delete from the log?", `"${entry.food_name}" comes off this day's log.`))) return;
   await api(withUser(`/api/logs/${entry.id}`), { method: "DELETE" });
   if (state.editingLogId === entry.id) state.editingLogId = null;
   await Promise.all([loadFoodLog(), loadSummary(), loadHistory(), loadSymptomDay()]);
@@ -1151,7 +1158,7 @@ function bindLogEdit(box) {
   q(".le-cancel").addEventListener("click", () => { state.editingLogId = null; renderFoodLog(); });
   q(".le-save").addEventListener("click", withErrors(async () => {
     const name = q(".le-name").value.trim();
-    if (!name) return alert("Type what you ate.");
+    if (!name) return toast("Type what you ate.", true);
     const kcal = parseFloat(q(".le-calories").value);
     const servings = parseFloat(q(".le-servings").value);
     await api(withUser(`/api/logs/${l.id}`), {
@@ -1205,7 +1212,7 @@ $("#addFoodBtn").addEventListener("click", withErrors(async () => {
   const name = $("#foodName").value.trim();
   const kcalIn = parseFloat($("#foodCalories").value);
   const calories = isNaN(kcalIn) ? null : kcalIn;          // optional
-  if (!name) return alert("Type what you ate.");
+  if (!name) return toast("Type what you ate.", true);
   // a saved food picked from the suggestions counts only while its name is still what's in the box
   const savedFoodId = state.pickedFood && state.pickedFood.name === name ? state.pickedFood.id : null;
   const servings = parseFloat($("#foodServings").value) > 0 ? parseFloat($("#foodServings").value) : 1;
@@ -1469,14 +1476,14 @@ function renderSavedFoods() {
         tags: food.tags || [],
       }),
     });
-    alert(`Added "${food.name}" to today's log (${day}).`);
+    toast(`Added "${food.name}" to today's log (${day}).`);
     await Promise.all([loadSummary(), loadHistory(), loadSavedFoodsList(), state.date === day ? loadFoodLog() : null]);
   })));
 }
 
 async function deleteSavedFood(food) {
   if (!food) return;
-  if (!confirm(`Delete the saved food "${food.name}"?`)) return;
+  if (!(await askToConfirm("Delete the saved food?", `"${food.name}" goes from your saved foods. What you already logged stays.`))) return;
   await api(withUser(`/api/saved-foods/${food.id}`), { method: "DELETE" });
   if (state.editingSavedFoodId === food.id) cancelSavedFoodEdit();
   await loadSavedFoodsList();
@@ -1522,7 +1529,7 @@ $("#sfSaveBtn").addEventListener("click", withErrors(async () => {
   const name = $("#sfName").value.trim();
   const kcalIn = parseFloat($("#sfCalories").value);
   const calories = isNaN(kcalIn) ? null : kcalIn;          // optional
-  if (!name) return alert("Give the food a name.");
+  if (!name) return toast("Give the food a name.", true);
   const body = {
     name,
     serving_size: parseFloat($("#sfServingSize").value) || 1,
@@ -1582,7 +1589,7 @@ function tagPicker(root) {
     list.replaceChildren(...all.map(t => {
       const cb = UI.h("input", { type: "checkbox", checked: chosen.includes(t) });
       cb.addEventListener("change", () => {
-        if (cb.checked && chosen.length >= 12) { cb.checked = false; return alert("At most 12 tags on a food."); }
+        if (cb.checked && chosen.length >= 12) { cb.checked = false; return toast("At most 12 tags on a food.", true); }
         chosen = cb.checked ? chosen.concat(t) : chosen.filter(x => x !== t);
         drawLabel();
       });
@@ -1595,7 +1602,7 @@ function tagPicker(root) {
     input.value = "";
     if (!t) return;
     if (!chosen.includes(t)) {
-      if (chosen.length >= 12) return alert("At most 12 tags on a food.");
+      if (chosen.length >= 12) return toast("At most 12 tags on a food.", true);
       chosen = chosen.concat(t);
     }
     draw();
@@ -1645,9 +1652,9 @@ function nowHHMM() {
 
 $("#symAddBtn").addEventListener("click", withErrors(async () => {
   const symptom = $("#symName").value.trim();
-  if (!symptom) return alert("Pick or type a symptom.");
+  if (!symptom) return toast("Pick or type a symptom.", true);
   const time = $("#symTime").value || (state.date === todayStr() ? nowHHMM() : "");
-  if (!time) return alert("When did it start? Pick a time.");
+  if (!time) return toast("When did it start? Pick a time.", true);
   await api(withUser(`/api/symptoms`), {
     method: "POST",
     body: JSON.stringify({ date: state.date, time, symptom, severity: state.severity, note: $("#symNote").value.trim() || null }),
@@ -1693,7 +1700,7 @@ async function loadSymptomDay() {
     </li>`).join("")}</ul>`;
   list.querySelectorAll(".del-sym-btn").forEach(btn => btn.addEventListener("click", withErrors(async () => {
     const s = syms.find(x => String(x.id) === btn.dataset.id);
-    if (!confirm(`Delete "${s ? s.symptom : "this symptom"}"?`)) return;
+    if (!(await askToConfirm("Delete this symptom?", `"${s ? s.symptom : "This symptom"}" and its times come off your record.`))) return;
     await api(withUser(`/api/symptoms/${btn.dataset.id}`), { method: "DELETE" });
     await Promise.all([loadSymptomDay(), loadPatterns(), loadSymptomHistory()]);
   })));
@@ -1843,7 +1850,7 @@ async function loadWeight() {
       </div>
     `).join("");
     $all(".del-w-btn").forEach(btn => btn.addEventListener("click", withErrors(async () => {
-      if (!confirm("Delete this weigh-in?")) return;
+      if (!(await askToConfirm("Delete this weigh-in?", "It comes off your weight history."))) return;
       await api(withUser(`/api/weight/${btn.dataset.id}`), { method: "DELETE" });
       await Promise.all([loadWeight(), loadWeightHistory(), loadSummary()]);
     })));
@@ -1852,7 +1859,7 @@ async function loadWeight() {
 
 $("#addWeightBtn").addEventListener("click", withErrors(async () => {
   const weight = parseFloat($("#weightValue").value);
-  if (isNaN(weight)) return alert("Enter a weight value.");
+  if (isNaN(weight)) return toast("Enter a weight value.", true);
   await api(withUser(`/api/weight`), {
     method: "POST",
     body: JSON.stringify({
@@ -2032,7 +2039,7 @@ $("#saveGoalsBtn").addEventListener("click", withErrors(async () => {
       target_weight_kg: $("#goalTargetWeight").value ? parseFloat($("#goalTargetWeight").value) : null,
     }),
   });
-  alert("Goals saved.");
+  toast("Goals saved.");
   await Promise.all([loadSummary(), loadHistory(), loadMonthSummary(), loadWeightHistory(), loadDashTop()]);
 }));
 
@@ -2141,8 +2148,12 @@ $("#aiWarmupBtn").addEventListener("click", async () => {
 
 async function aiEstimateInto(prefix) {
   const nameField = $(`#${prefix}Name`);
-  const description = nameField.value.trim() || prompt("Describe the food (e.g. '1 cup cooked white rice'):");
-  if (!description) return;
+  const description = nameField.value.trim();
+  if (!description) {          // the name box doubles as the description: no separate pop-up asking for it
+    toast("Type the food first (e.g. \"1 cup cooked white rice\"), then press AI estimate.", true);
+    nameField.focus();
+    return;
+  }
   const statusEl = prefix === "food" ? $("#aiFillStatus") : null;
   if (statusEl) statusEl.textContent = "Estimating… this can take a while on first use.";
   try {
@@ -2162,7 +2173,7 @@ async function aiEstimateInto(prefix) {
     refreshAiStatus();
   } catch (e) {
     if (statusEl) statusEl.textContent = "AI estimate failed: " + e.message;
-    else alert("AI estimate failed: " + e.message);
+    else toast("AI estimate failed: " + e.message, true);
   }
 }
 
@@ -2362,7 +2373,7 @@ async function loadAppSettings() {
       status.textContent = "Choose a .db file first.";
       return;
     }
-    if (!confirm("This will REPLACE all current data with the contents of this file and cannot be undone. Continue?")) {
+    if (!(await askToConfirm("Replace all data?", "Everything in Calorie Tracker is replaced by the contents of this file. This can't be undone.", "Replace all data"))) {
       return;
     }
     btn.disabled = true;
