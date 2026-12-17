@@ -9,7 +9,7 @@ import unittest
 from common_tests import packaging_core as pk
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))     # the app folder
-VERSION = "1.14.4"
+VERSION = "1.14.5"
 REPO_URL = pk.REPO_URL
 
 
@@ -106,7 +106,7 @@ class PackagingTests(unittest.TestCase):
 
     def test_requirements_pure_python_and_pinned(self):
         reqs = [l.strip() for l in read("requirements.txt").splitlines() if l.strip()]
-        self.assertEqual(reqs, ["fastapi==0.165.0", "uvicorn==0.55.0", "python-multipart==0.0.34", "wsproto==1.3.2"])   # wsproto: the live link's WebSocket
+        self.assertEqual(reqs, ["fastapi==0.168.1", "uvicorn==0.58.0", "python-multipart==0.0.36", "wsproto==1.3.2"])   # wsproto: the live link's WebSocket
         docker = read("Dockerfile")
         self.assertIn("python:3.12-alpine", docker)
         self.assertIn("tzdata", docker)
