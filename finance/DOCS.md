@@ -94,7 +94,8 @@ soon or overdue (see **Card payments** below) gets one too, with **Mark as paid*
   the ambiguous ones (each with its description). **Check for transfer matches** runs the matching
   on demand; Home shows a line when something is waiting here.
 - **Recurring**: subscriptions and bills detected from your history, weekly to yearly, with what
-  they come to a month and a week (the split by how often they repeat is folded). On top,
+  they come to a month and a week (the split by how often they repeat is folded). **Possibly
+  recurring** (only two charges so far) comes after them, to confirm or dismiss. On top,
   **Subscription changes**: a price change is the latest charge differing from the one before it,
   after at least two charges at the old price; a bill whose amount changes every time (electricity,
   water) only counts when the latest is outside its usual range. A change is shown while its charge is

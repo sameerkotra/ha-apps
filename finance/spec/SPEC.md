@@ -913,7 +913,8 @@ checking-account payment).
   (365 ± 20); at least half the gaps one period and 80% fitting; skipped periods
   (2–3) allowed except weekly.
 - 3+ charges on a cadence = recurring; 2 = "possibly recurring" (confirm or
-  dismiss). Detection runs at query time; nothing is stored per row.
+  dismiss), listed below the recurring charges (then Dismissed). Detection runs at query time; nothing is
+  stored per row.
 - Overrides (`recurring_overrides`) per merchant family or per amount series
   (series wins): mark recurring (even from one charge), dismiss, back to
   automatic. "Find recurring in all transactions" re-scans; each transaction has

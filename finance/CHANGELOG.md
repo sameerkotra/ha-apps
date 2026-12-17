@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.1
+
+- **Recurring: Possibly recurring moved down**, below the recurring charges (before Dismissed), so the page opens on what you already pay.
+
 ## 1.16.0
 
 - **Questions and messages in the app's own style**: every "Delete …?" question (rules, reports, cars, bills, statements, transfers, bulk delete …) and the bulk-action messages now use the app's own dialog and notices instead of the browser's pop-up boxes, which looked out of place in the Home Assistant app (and some phone web views didn't show them at all). The dialog's button repeats the form's own ("Delete", "Remove") and is red when that one is.

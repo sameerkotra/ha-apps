@@ -150,3 +150,9 @@ def test_accounts_list_marks_accounts_with_notes(env):
     page = env.get("accounts").text
     assert page.count('class="acct-notes-flag"') == 1 and f'href="account?id={a}#account-notes"' in page
     assert "<b>Asha</b>" not in page and "Joint with &lt;b&gt;Asha&lt;/b&gt;" in page
+
+
+def test_recurring_page_lists_possibly_recurring_below_the_recurring_charges():
+    from pathlib import Path
+    page = (Path(__file__).resolve().parents[1] / "app" / "templates" / "recurring.html").read_text(encoding="utf-8")
+    assert page.index("<h2>All recurring charges</h2>") < page.index("<h2>Possibly recurring</h2>") < page.index("Dismissed (")

@@ -87,14 +87,6 @@
 </p>
 {% endif %}
 
-{% if suggested %}
-<h2>Possibly recurring</h2>
-<p class="hint">
-    Only two charges so far, but they look like a schedule. Confirm the ones that are real.
-</p>
-{{ series_table(suggested, [("1", "Mark recurring"), ("0", "Not recurring")]) }}
-{% endif %}
-
 {% if recurring %}
 <h2>All recurring charges</h2>
 <div class="summary-strip recurring-strip">
@@ -144,7 +136,14 @@
 <p class="empty-state">No recurring charges detected{{ " on " + selected_account.name if selected_account else "" }} yet.</p>
 {% endif %}
 
-
+{# Below the confirmed ones: what's already recurring comes first, the maybes after it #}
+{% if suggested %}
+<h2>Possibly recurring</h2>
+<p class="hint">
+    Only two charges so far, but they look like a schedule. Confirm the ones that are real.
+</p>
+{{ series_table(suggested, [("1", "Mark recurring"), ("0", "Not recurring")]) }}
+{% endif %}
 
 {% if dismissed %}
 <details>
