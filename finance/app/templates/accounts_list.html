@@ -73,7 +73,6 @@
         <tr>
             <td class="col-desc" data-label="Account">
                 <a href="account?id={{ a.id }}{{ amp }}" class="acct-name">{{ a.name }}</a>
-                {% if a.notes %}<a href="account?id={{ a.id }}{{ amp }}#account-notes" class="acct-notes-flag" title="{{ a.notes | truncate(200) }}" aria-label="Notes: {{ a.notes | truncate(200) }}">📝</a>{% endif %}
                 {% if a.is_archived %}<span class="status-badge">archived</span>{% endif %}
                 {% if a.website_url %}<a href="{{ a.website_url }}" target="_blank" rel="noopener noreferrer" class="acct-link" title="Open the bank's website">Website &#8599;</a>{% endif %}
                 {% if a.bank_name or a.account_number_last4 %}<span class="hint acct-sub">{{ a.bank_name or "" }}{% if a.account_number_last4 %} ····{{ a.account_number_last4 }}{% endif %}</span>{% endif %}
@@ -82,6 +81,9 @@
                 <span class="acct-meta"><span class="type-badge type-{{ a.type }}">{{ a.type.replace('_', ' ') }}</span>
                     <span class="hint" data-label="Preferred upload">{% if a.preferred_upload_method == "pdf" %}PDF only{% elif a.preferred_upload_method == "csv" %}CSV only{% elif a.preferred_upload_method == "qfx" %}QFX only{% else %}Any{% endif %}</span></span>
                 <span class="phone-only hint">latest {{ a.latest_txn_date or "—" }}</span>
+                {# The account's notes, wrapped inside the cell (they never widen the table) and cut to three lines;
+                   the whole of them is on the account page #}
+                {% if a.notes %}<a href="account?id={{ a.id }}{{ amp }}#account-notes" class="acct-notes-preview" title="{{ a.notes | truncate(300) }}"><span class="acct-notes-icon" aria-hidden="true">📝</span><span class="acct-notes-clip"><span class="visually-hidden">Notes: </span>{{ a.notes }}</span></a>{% endif %}
             </td>
             <td class="col-secondary num" data-label="Transactions">{{ a.txn_count }}<span class="hint acct-latest">Latest transaction {{ a.latest_txn_date or "—" }}</span></td>
             {% if due %}{% set d = due.get(a.id, ("", "")) %}<td data-label="Next statement" class="col-full next-statement {{ d[1] }}">{{ d[0] }}</td>{% endif %}

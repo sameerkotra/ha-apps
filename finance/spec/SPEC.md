@@ -613,8 +613,10 @@ spending); the other tabs' panels are in the page, `hidden`. One line of help wi
 
 - **Notes** (`accounts.notes`, migration 0033; ≤ 4000 characters, empty → NULL): `POST account-notes {id, notes}`
   (the person's own account; 404 otherwise; 400 longer), shown at the top of the account's page (line breaks
-  kept, never as HTML) with **Add notes** / **Edit notes**. The Accounts list shows 📝 after the name of an
-  account with notes (`title` = the first 200 characters, a link to `account?id=…#account-notes`).
+  kept, never as HTML) with **Add notes** / **Edit notes**. The Accounts list shows the notes under the name
+  (`.acct-notes-preview`: 📝 and the text, line breaks kept, cut to three lines, a link to
+  `account?id=…#account-notes`, `title` = the first 300 characters). `width: 0; min-width: 100%` keeps them out of
+  the column's size, so they wrap inside the cell and never widen the table.
 - Setup → Accounts: "+ Add account" (collapsed, at the top), then the list with
   type, bank, last 4, preferred upload method, Archive/Unarchive and Delete; the
   **Expected statement** group on Add account and Edit details and the **Next

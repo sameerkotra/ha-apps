@@ -144,12 +144,16 @@ def test_no_browser_pop_ups_in_the_pages():
     assert 'data-confirmed' in base                       # OK submits the form again, and that submit passes
 
 
-def test_accounts_list_marks_accounts_with_notes(env):
+def test_accounts_list_shows_the_notes_under_the_name(env):
     a, b = env.account(), env.account(name="No notes")
-    assert env.post("account-notes", data={"id": a, "notes": "Joint with <b>Asha</b>"}).status_code == 303
+    assert env.post("account-notes", data={"id": a, "notes": "Joint with <b>Asha</b>\nPaper statements"}).status_code == 303
     page = env.get("accounts").text
-    assert page.count('class="acct-notes-flag"') == 1 and f'href="account?id={a}#account-notes"' in page
-    assert "<b>Asha</b>" not in page and "Joint with &lt;b&gt;Asha&lt;/b&gt;" in page
+    assert page.count('class="acct-notes-preview"') == 1 and f'href="account?id={a}#account-notes"' in page
+    assert "Joint with &lt;b&gt;Asha&lt;/b&gt;\nPaper statements</span></a>" in page and "<b>Asha</b>" not in page
+    from pathlib import Path
+    css = (Path(__file__).resolve().parents[1] / "app" / "static" / "style.css").read_text(encoding="utf-8")
+    rule = css[css.index(".acct-notes-preview {"):]
+    assert "width: 0; min-width: 100%" in rule[:rule.index("}")]          # never widens the table
 
 
 def test_recurring_page_lists_possibly_recurring_below_the_recurring_charges():

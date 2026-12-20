@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.16.3
+
+- **Notes on the Accounts list**: an account's notes now show under its name on the Accounts list too (up to three
+  lines, wrapped inside the row so the table never gets wider); tap them to read the rest on the account's page.
+  They replace the 📝 marker.
+
 ## 1.16.2
 
 - **Account notes always wrap**: long links and words with no spaces break inside the Notes card, in every browser (older iPhone and phone web views included), so notes never widen the card or the page. The notes box wraps the same way while you edit.

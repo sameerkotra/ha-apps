@@ -1802,5 +1802,12 @@ button.htmx-request, button[aria-busy="true"] { cursor: progress; opacity: 0.7; 
 .toast.error { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
 @media (max-width: 760px) { .toast-root { bottom: calc(72px + var(--safe-bottom)); } }
 
-/* Accounts list: 📝 next to an account that has notes (hover shows the start of them) */
-.acct-notes-flag { margin-left: 0.3rem; text-decoration: none; font-size: 0.9em; cursor: help; }
+/* Accounts list: an account's notes under its name. width: 0 + min-width: 100% keeps them out of the column's
+   size (the table never grows for them): they fill the cell and wrap inside it, cut to three lines. */
+.acct-notes-preview { display: flex; gap: 0.35rem; align-items: flex-start; width: 0; min-width: 100%; margin-top: 0.3rem;
+    color: var(--text-dim); text-decoration: none; font-size: 0.82rem; font-weight: 400; line-height: 1.35; }
+.acct-notes-preview:hover .acct-notes-clip { color: var(--text); }
+.acct-notes-icon { flex: none; }
+.acct-notes-clip { min-width: 0; white-space: pre-wrap; overflow-wrap: break-word; word-wrap: break-word; word-break: break-word;
+    overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3;
+    overflow: hidden; }

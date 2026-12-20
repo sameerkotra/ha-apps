@@ -110,7 +110,8 @@ so the ones at the top are due a statement — its **Next statement** ("Oct 12",
 **Upload** buttons. **+ Add account** sits above the list; **Show archived accounts** lists archived ones
 too. Tap a name for the account's page: **Upload** and **Transactions**, its **Notes** (your own text —
 where the statements come from, a phone number, whose card it is; **Add notes** / **Edit notes**, kept with
-the account and shown at the top of its page; on the list, 📝 next to the name means an account has notes), its details, its statements by
+the account and shown at the top of its page; the list shows them too, under the account's name, up to three lines
+— tap them for the rest), its details, its statements by
 year (a period opens that statement's transactions), then **Manage**: edit (name, bank, last 4, the
 preferred upload type — any, PDF, CSV or QFX, a reminder on the Upload page, never a block — website,
 **Expected statement** and, for a credit card, **Payment due**), **Archive** and **Delete**.
