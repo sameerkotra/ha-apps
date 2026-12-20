@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.16.2
+
+- **Account notes always wrap**: long links and words with no spaces break inside the Notes card, in every browser (older iPhone and phone web views included), so notes never widen the card or the page. The notes box wraps the same way while you edit.
+
 ## 1.16.1
 
 - **Recurring: Possibly recurring moved down**, below the recurring charges (before Dismissed), so the page opens on what you already pay.

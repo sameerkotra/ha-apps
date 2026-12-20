@@ -156,3 +156,13 @@ def test_recurring_page_lists_possibly_recurring_below_the_recurring_charges():
     from pathlib import Path
     page = (Path(__file__).resolve().parents[1] / "app" / "templates" / "recurring.html").read_text(encoding="utf-8")
     assert page.index("<h2>All recurring charges</h2>") < page.index("<h2>Possibly recurring</h2>") < page.index("Dismissed (")
+
+
+def test_account_notes_wrap_in_every_browser():
+    # overflow-wrap: anywhere isn't in Safari before 15.4: break-word comes first so long links still wrap there
+    import re
+    from pathlib import Path
+    css = (Path(__file__).resolve().parents[1] / "app" / "static" / "style.css").read_text(encoding="utf-8")
+    rule = re.search(r"\.account-notes-text \{([^}]*)\}", css).group(1)
+    assert "white-space: pre-wrap" in rule and "word-break: break-word" in rule
+    assert rule.index("overflow-wrap: break-word") < rule.index("overflow-wrap: anywhere")

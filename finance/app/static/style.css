@@ -1719,7 +1719,7 @@ button.htmx-request, button[aria-busy="true"] { cursor: progress; opacity: 0.7; 
 
 /* Label / value tables (whoami, permanent delete, account facts): the label wraps instead of overflowing. */
 .detail-wrap th { white-space: normal; overflow-wrap: anywhere; width: 40%; max-width: 16rem; vertical-align: top; }
-.detail-wrap td { overflow-wrap: anywhere; }
+.detail-wrap td { overflow-wrap: break-word; word-break: break-word; overflow-wrap: anywhere; }
 
 @media (max-width: 760px) {
     .phone-only { display: inline; }
@@ -1786,9 +1786,15 @@ button.htmx-request, button[aria-busy="true"] { cursor: progress; opacity: 0.7; 
 
 /* An account's notes (its page) */
 .account-notes h3 { margin: 0 0 0.4rem; }
-.account-notes-text { white-space: pre-wrap; overflow-wrap: anywhere; margin-bottom: 0.25rem; }
+/* Notes wrap inside the card, long links and unbroken words too, so they never widen the card or the page.
+   break-word first for browsers without overflow-wrap: anywhere (Safari before 15.4, older phone web views),
+   word-break for older WebKit; min-width: 0 so nothing around it can be stretched by its content. */
+.account-notes { min-width: 0; max-width: 100%; box-sizing: border-box; }
+.account-notes-text { white-space: pre-wrap; overflow-wrap: break-word; word-wrap: break-word; word-break: break-word;
+    overflow-wrap: anywhere; max-width: 100%; min-width: 0; margin-bottom: 0.25rem; }
 .account-notes .inline-toggle { margin: 0.25rem 0 0; }
-.account-notes-input { width: 100%; box-sizing: border-box; min-height: 5rem; font: inherit; }
+.account-notes-input { width: 100%; max-width: 100%; box-sizing: border-box; min-height: 5rem; font: inherit;
+    white-space: pre-wrap; overflow-wrap: break-word; resize: vertical; }
 
 /* Toasts (UI.toast): messages that used to be browser alert boxes */
 .toast-root { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; width: max-content; max-width: 92vw; }
