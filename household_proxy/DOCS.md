@@ -16,8 +16,11 @@ only ever talks to Home Assistant, and the app fetches each page from the device
 4. Everyone else opens **Proxy** from the sidebar and sees a tile for each site they may open.
 
 Your name, top right, opens a menu: **How the app sees you** (who the app thinks you are and why you are, or
-aren't, an admin), **Theme** and **🛡️ Admin**. On a phone, **Sites**, **Bookmarks** and **Monitor** sit in a bar at
+aren't, an admin), **Theme** and **🛡️ Admin**. On a phone, **Home** and **Monitor** sit in a bar at
 the bottom of the screen.
+
+**Home** is one page: your **Sites** on top, the household's **Bookmarks** below. Both are open when you arrive;
+tap **Sites** or **Bookmarks** to fold that section away (and again to open it) — this device remembers it.
 
 ## Sites
 
@@ -64,7 +67,7 @@ video streams and large downloads are slow.
 
 ## Bookmarks
 
-The **Bookmarks** tab holds the household's links — school, bins, recipes, anything on the web. Everyone sees
+The **Bookmarks** section of Home, below the sites, holds the household's links — school, bins, recipes, anything on the web. Everyone sees
 the same list. Select **＋ Add bookmark**, type the address (`example.com` is fine) and, if you like, a name and an
 emoji icon.
 

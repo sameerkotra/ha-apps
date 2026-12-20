@@ -105,7 +105,10 @@ class Browser(unittest.TestCase):
         cls.front_port = _serve(_ingress_front(cls.app_port))
         try:
             cls.pw = sync_playwright().start()
-            cls.browser = cls.pw.chromium.launch()
+            try:
+                cls.browser = cls.pw.chromium.launch()
+            except Exception:                         # no Playwright download: an installed Google Chrome will do
+                cls.browser = cls.pw.chromium.launch(channel="chrome")
         except Exception as e:                        # pragma: no cover — no browser in this environment
             raise unittest.SkipTest(f"Chromium isn't available: {e}")
 
@@ -234,6 +237,44 @@ class Browser(unittest.TestCase):
         expect(heads).to_have_text(["School", "Home"])
         self.assertEqual([b["name"] for b in c.get("/api/bookmarks", headers=ADMIN).json()["bookmarks"]],
                          ["Loose", "Term dates", "Bins", "Router"])
+        self.assertEqual(errors, [])
+        page.close()
+
+    def test_home_shows_sites_then_bookmarks_both_open_and_each_folds(self):
+        import helpers
+        self.add(access="everyone")
+        r = helpers.client().post("/api/bookmarks", json={"name": "Bins", "url": "example.org/bins", "group": "Home"},
+                                  headers=ADMIN)
+        self.assertEqual(r.status_code, 200, r.text)
+        from playwright.sync_api import expect
+        page = self.browser.new_page()
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(f"http://127.0.0.1:{self.front_port}{PREFIX}/")
+        expect(page.locator("#topnav .tab-label")).to_have_text(["Home", "Monitor"])          # no Bookmarks tab
+        expect(page.locator(".home-section .view-title")).to_have_text(["Sites", "Bookmarks"])  # sites first
+        expect(page.locator(".tile")).to_have_count(1)
+        expect(page.locator("#bookmarkList .bm-name")).to_have_text(["Bins"])                 # open by default
+        expect(page.locator(".bm-group-items").first).to_be_visible()                         # groups open too
+        expect(page.locator("#sitesCount")).to_have_text("1")
+        expect(page.locator("#bookmarksCount")).to_have_text("1")
+        toggles = page.locator(".section-toggle")
+        for i in (0, 1):
+            expect(toggles.nth(i)).to_have_attribute("aria-expanded", "true")
+        toggles.nth(0).click()                                                                # fold the sites
+        expect(page.locator("#sitesBody")).to_be_hidden()
+        expect(toggles.nth(0)).to_have_attribute("aria-expanded", "false")
+        expect(page.locator("#bookmarksBody")).to_be_visible()
+        page.reload()                                                                         # remembered here
+        expect(page.locator("#sitesBody")).to_be_hidden()
+        expect(page.locator("#bookmarkList .bm-name")).to_have_text(["Bins"])
+        page.locator(".section-toggle").nth(1).click()                                        # fold the bookmarks
+        expect(page.locator("#bookmarksBody")).to_be_hidden()
+        page.goto(f"http://127.0.0.1:{self.front_port}{PREFIX}/#/bookmarks")                  # an old link: unfolds them
+        expect(page.locator("#bookmarksBody")).to_be_visible()
+        expect(page.locator("#sitesView")).to_be_visible()
+        page.locator(".section-toggle").nth(0).click()                                        # sites open again
+        expect(page.locator("#sitesBody")).to_be_visible()
         self.assertEqual(errors, [])
         page.close()
 

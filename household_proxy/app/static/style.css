@@ -282,6 +282,17 @@ fieldset.section legend { font-weight: 600; padding: 0 4px; }
 .bm-group-items { display: flex; flex-direction: column; gap: 8px; padding-left: 10px; }
 .bm-group-items[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .bm-caret { transition: none; } }
+/* Home: Sites, then Bookmarks; each heading folds its section away */
+.home-section + .home-section { margin-top: 22px; }
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin: 4px 0 8px; }
+.section-toggle { display: inline-flex; align-items: center; gap: 8px; background: none; border: 0; color: inherit; font: inherit;
+  text-align: left; cursor: pointer; padding: 6px 8px 6px 2px; min-height: 44px; border-radius: 8px; }
+.section-toggle:hover { background: var(--panel-hover); }
+.section-toggle:focus-visible { outline: 2px solid var(--accent); }
+.home-section.closed .section-head .bm-caret { transform: none; }
+.section-count { background: var(--panel-hover); border-radius: 999px; padding: 0 8px; }
+.section-count:empty { display: none; }
+.section-body[hidden] { display: none; }
 .bm-chrome { margin-top: 14px; }
 .bm-chrome .hint { margin: 4px 0 0; }
 @media (max-width: 760px) { .bm-host { white-space: normal; overflow-wrap: anywhere; } }

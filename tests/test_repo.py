@@ -31,7 +31,7 @@ ASSISTANT = "household_assistant"
 ASSISTANT_VERSION = "1.7.6"
 # Household Proxy: the thirteenth app, home-network sites opened inside Home Assistant (household_proxy/spec/SPEC.md).
 PROXY = "household_proxy"
-PROXY_VERSION = "0.8.2"
+PROXY_VERSION = "0.9.0"
 # Household Phones: the fourteenth app, the household's phones through the Companion app (household_phones/spec/SPEC.md).
 PHONES = "household_phones"
 PHONES_VERSION = "1.8.3"

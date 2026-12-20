@@ -258,7 +258,11 @@ uploads without a size collected up to (default 8 MB; 0 = always stream), access
 history kept (default 30 days).
 
 ### 5.5 Bookmarks (0.6.6)
-A **Bookmarks** tab (`#/bookmarks`, between the sites and Monitor): the household's links, one shared list.
+The household's links, one shared list. **Since 0.9.0 they are a section of Home** (`#/`), below the sites: one
+page, **Sites** then **Bookmarks**, each under a heading button (▸ caret, title, count; `aria-expanded`) that folds
+the section away. Both start open; folded sections are per browser (`localStorage.homeSectionsClosed`: `sites`,
+`bookmarks`). The Bookmarks tab is gone (the bar: Home, Monitor); `#/bookmarks` still works and opens Home at the
+bookmarks (unfolding them). The section shows only for an enabled person. Bookmark groups still start open.
 - Everyone the app lets in (enabled) sees all of them; anyone may add one. The person who added a bookmark, or an
   admin, may edit or delete it; only admins reorder (▲▼). A row shows the icon (an emoji, optional), the name and
   "host · added by X".

@@ -95,7 +95,6 @@
     state.view = view;
     $("#sitesView").hidden = view !== "sites";
     $("#monitorView").hidden = view !== "monitor";
-    $("#bookmarksView").hidden = view !== "bookmarks";
     if (view !== "monitor") stopMonitor();
     $("#viewerView").hidden = view !== "viewer";
     $("#adminView").hidden = view !== "admin";
@@ -124,11 +123,46 @@
     if (!state.me) { show("sites"); return; }              // not identified: the note on the sites page says why
     if ((m = /^\/site\/([a-z0-9-]{1,40})(\/.*)?$/.exec(r))) return openSite(m[1], m[2] || null);
     if ((m = /^\/monitor(?:\/([a-z0-9-]{1,40}))?$/.exec(r))) return openMonitor(m[1] || null);
-    if (r === "/bookmarks") return openBookmarks();
     if ((m = /^\/admin(?:\/([a-z]+))?$/.exec(r)) && isAdmin()) return openAdmin(m[1] || "sites");
+    // Home: the sites, then the bookmarks (#/bookmarks, the old Bookmarks tab, opens Home at the bookmarks)
     show("sites");
     renderTiles();
+    loadBookmarks().then(() => { if (r === "/bookmarks") focusSection("bookmarks"); });
   }
+
+  // ---------- Home's two sections: open unless folded on this device ----------
+  const HOME_CLOSED_KEY = "homeSectionsClosed";
+  function closedSections() {
+    let got = [];
+    try { got = JSON.parse(UI.lsGet(HOME_CLOSED_KEY) || "[]"); } catch (e) { got = []; }
+    return new Set(Array.isArray(got) ? got.map(String) : []);
+  }
+  function applySection(sec, closed) {
+    sec.classList.toggle("closed", closed);
+    sec.querySelector(".section-toggle").setAttribute("aria-expanded", closed ? "false" : "true");
+    sec.querySelector(".section-body").hidden = closed;
+  }
+  function setSectionClosed(name, closed) {
+    const set = closedSections();
+    if (closed) set.add(name); else set.delete(name);
+    UI.lsSet(HOME_CLOSED_KEY, JSON.stringify([...set]));
+    const sec = document.querySelector(`.home-section[data-section="${name}"]`);
+    if (sec) applySection(sec, closed);
+  }
+  function focusSection(name) {                 // open it (if folded) and bring it into view
+    const sec = document.querySelector(`.home-section[data-section="${name}"]`);
+    if (!sec || sec.hidden) return;
+    if (sec.classList.contains("closed")) setSectionClosed(name, false);
+    sec.scrollIntoView({ block: "start" });
+  }
+  (function () {
+    const closed = closedSections();
+    $$(".home-section").forEach((sec) => {
+      applySection(sec, closed.has(sec.dataset.section));
+      sec.querySelector(".section-toggle").addEventListener("click", () =>
+        setSectionClosed(sec.dataset.section, !sec.classList.contains("closed")));
+    });
+  })();
 
   // ---------- launcher ----------
   async function loadSites() {
@@ -164,6 +198,7 @@
       strip.textContent = `⚠️ ${down.length} site${down.length > 1 ? "s" : ""} down → Monitor`;
       strip.title = down.map((s) => s.name).join(", ");
     }
+    $("#sitesCount").textContent = state.sites.length ? String(state.sites.length) : "";
     for (const s of state.sites) {
       box.append(h("a", { class: "tile", href: `#/site/${s.slug}`, title: s.name + (s.state ? ` — ${STATE_LABEL[s.state] || s.state}` : "") },
         s.state ? h("span", { class: `status-dot ${s.state}`, "aria-hidden": "true" }) : null,
@@ -184,7 +219,7 @@
   function bookmarkLink(url) {
     let u;
     try { u = new URL(url); } catch (e) { return { href: url, target: "_blank" }; }
-    if (!/^https?:$/.test(u.protocol)) return { href: "#/bookmarks" };          // never anything but the web
+    if (!/^https?:$/.test(u.protocol)) return { href: "#/" };                  // never anything but the web
     if (IS_PHONE && chromeOn()) {
       const rest = u.host + u.pathname + u.search;
       if (IS_ANDROID) {
@@ -196,13 +231,16 @@
     return { href: url, target: "_blank" };
   }
 
-  async function openBookmarks() {
-    show("bookmarks");
+  // The Bookmarks section of Home: only for someone the app knows and hasn't turned off (the API needs that too)
+  async function loadBookmarks() {
+    const sec = $("#bookmarksSection");
+    sec.hidden = !(state.me && state.me.user.enabled);
+    if (sec.hidden) return;
     $("#bmChromeRow").hidden = !IS_PHONE;
     $("#bmChrome").checked = chromeOn();
     if (!state.bookmarks) UI.loading($("#bookmarkList"));
     try { state.bookmarks = (await api("api/bookmarks")).bookmarks; }
-    catch (e) { $("#noBookmarks").hidden = true; mount(clear($("#bookmarkList")), UI.errorBox(e, openBookmarks)); return; }
+    catch (e) { $("#noBookmarks").hidden = true; $("#bookmarksCount").textContent = ""; mount(clear($("#bookmarkList")), UI.errorBox(e, loadBookmarks)); return; }
     renderBookmarks();
   }
 
@@ -246,6 +284,7 @@
     if (rb.hidden) state.reorderBm = false;
     reorderLook(rb, state.reorderBm);
     const reorder = admin && state.reorderBm;
+    $("#bookmarksCount").textContent = list.length ? String(list.length) : "";
     const empty = clear($("#noBookmarks"));
     empty.hidden = !!list.length;
     if (!list.length) mount(empty, UI.empty("No bookmarks yet", "Add the pages the household opens often — the school's site, the bin calendar, a recipe."));
@@ -264,7 +303,7 @@
     // the order on screen, which ▲▼ change (and send in full)
     const saveOrder = async (ids) => {
       try { state.bookmarks = (await api("api/bookmarks/reorder", { method: "POST", body: { ids } })).bookmarks; renderBookmarks(); }
-      catch (e) { toast(e.message, true); openBookmarks(); }
+      catch (e) { toast(e.message, true); loadBookmarks(); }
     };
     const shown = (gs) => [...loose, ...gs.flatMap((g) => g.items)].map((b) => b.id);
     const row = (b, siblings, j) => {
@@ -1153,7 +1192,7 @@
   }
 
   // Top-level tabs start a new Back trail; a deep link with no trail goes back to its parent page
-  const TAB_HASHES = new Set(["", "#", "#/", "#/bookmarks", "#/monitor", "#/admin"]);
+  const TAB_HASHES = new Set(["", "#", "#/", "#/bookmarks", "#/monitor", "#/admin"]);   // #/bookmarks: Home's bookmarks
   function parentOf(hash) {
     if (/^#\/site\//.test(hash)) return "#/";
     if (/^#\/admin\/[a-z]+$/.test(hash)) return "#/admin";

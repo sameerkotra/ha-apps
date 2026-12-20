@@ -4,17 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Household Proxy</title>
-<script src="common/theme-boot.js?v=0.8.2"></script>
-<link rel="stylesheet" href="common/themes.css?v=0.8.2">
-<link rel="stylesheet" href="common/settings.css?v=0.8.2">
-<link rel="stylesheet" href="style.css?v=0.8.2">
+<script src="common/theme-boot.js?v=0.9.0"></script>
+<link rel="stylesheet" href="common/themes.css?v=0.9.0">
+<link rel="stylesheet" href="common/settings.css?v=0.9.0">
+<link rel="stylesheet" href="style.css?v=0.9.0">
 </head>
 <body>
 <header class="topbar" id="topbar">
-  <button type="button" id="homeBtn" class="brand" title="Sites"><span aria-hidden="true">🌐</span> Proxy</button>
+  <button type="button" id="homeBtn" class="brand" title="Sites and bookmarks"><span aria-hidden="true">🌐</span> Proxy</button>
   <nav class="topnav" id="topnav">
-    <button type="button" class="tab active" data-view="sites" aria-current="page"><span class="tab-icon" aria-hidden="true">🌐</span><span class="tab-label">Sites</span></button>
-    <button type="button" class="tab" data-view="bookmarks" id="bookmarksTab"><span class="tab-icon" aria-hidden="true">🔖</span><span class="tab-label">Bookmarks</span></button>
+    <button type="button" class="tab active" data-view="sites" aria-current="page" title="Sites and bookmarks"><span class="tab-icon" aria-hidden="true">🏠</span><span class="tab-label">Home</span></button>
     <button type="button" class="tab" data-view="monitor" id="monitorTab" hidden><span class="tab-icon" aria-hidden="true">📈</span><span class="tab-label">Monitor</span></button>
   </nav>
   <div class="topbar-right">
@@ -28,31 +27,49 @@
 <main id="sitesView" class="column">
   <div id="meError" hidden></div>
   <div id="offNote" class="note warn" hidden>An admin has turned you off in this app.</div>
-  <a id="downStrip" class="down-strip" href="#/monitor" hidden></a>
-  <div id="tiles" class="tiles" aria-live="polite"></div>
-  <div id="noSites" hidden></div>
-</main>
 
-<main id="bookmarksView" class="column" hidden>
-  <div class="row-between">
-    <h2 class="view-title">Bookmarks</h2>
-    <span class="head-actions">
-      <button type="button" id="bmReorderBtn" class="btn-secondary" aria-pressed="false" hidden>↕ Reorder</button>
-      <button type="button" id="addBookmarkBtn" class="btn-primary">＋ Add a bookmark</button>
-    </span>
-  </div>
-  <p class="hint one-line">The household's links — everyone here sees them.</p>
-  <details class="about"><summary>How they open, and who can change them</summary>
-    <p>On a phone they open in Chrome, on a computer in a new tab. Anyone can add one; whoever added it (or an admin)
-      can change it with ⋯, and admins set the order with ↕ Reorder. Put bookmarks in a group (in Add or Edit) to keep
-      them together; tap a group's name to fold it away or open it again — that's remembered on this device.</p></details>
-  <div id="bmFoldAll" class="bm-fold-all" hidden></div>
-  <div id="bookmarkList" class="bookmark-list" aria-live="polite"></div>
-  <div id="noBookmarks" hidden></div>
-  <div class="bm-chrome" id="bmChromeRow" hidden>
-    <label class="check"><input type="checkbox" id="bmChrome"> Open in Chrome on this phone</label>
-    <p class="hint">Off: links open in your phone's normal browser.</p>
-  </div>
+  <!-- One page: the sites, then the household's bookmarks. Both open; tap a heading to fold it (remembered here). -->
+  <section class="home-section" id="sitesSection" data-section="sites">
+    <div class="section-head">
+      <button type="button" class="section-toggle" aria-expanded="true" aria-controls="sitesBody">
+        <span class="bm-caret" aria-hidden="true">▸</span><h2 class="view-title">Sites</h2>
+        <span class="section-count dim small" id="sitesCount"></span>
+      </button>
+    </div>
+    <div class="section-body" id="sitesBody">
+      <a id="downStrip" class="down-strip" href="#/monitor" hidden></a>
+      <div id="tiles" class="tiles" aria-live="polite"></div>
+      <div id="noSites" hidden></div>
+    </div>
+  </section>
+
+  <section class="home-section" id="bookmarksSection" data-section="bookmarks" hidden>
+    <div class="section-head">
+      <button type="button" class="section-toggle" aria-expanded="true" aria-controls="bookmarksBody">
+        <span class="bm-caret" aria-hidden="true">▸</span><h2 class="view-title">Bookmarks</h2>
+        <span class="section-count dim small" id="bookmarksCount"></span>
+      </button>
+      <span class="head-actions">
+        <button type="button" id="bmReorderBtn" class="btn-secondary" aria-pressed="false" hidden>↕ Reorder</button>
+        <button type="button" id="addBookmarkBtn" class="btn-primary">＋ Add a bookmark</button>
+      </span>
+    </div>
+    <div class="section-body" id="bookmarksBody">
+      <p class="hint one-line">The household's links — everyone here sees them.</p>
+      <details class="about"><summary>How they open, and who can change them</summary>
+        <p>On a phone they open in Chrome, on a computer in a new tab. Anyone can add one; whoever added it (or an admin)
+          can change it with ⋯, and admins set the order with ↕ Reorder. Put bookmarks in a group (in Add or Edit) to keep
+          them together. Groups start open; tap a group's name to fold it away or open it again, and tap Sites or
+          Bookmarks to fold the whole section — that's remembered on this device.</p></details>
+      <div id="bmFoldAll" class="bm-fold-all" hidden></div>
+      <div id="bookmarkList" class="bookmark-list" aria-live="polite"></div>
+      <div id="noBookmarks" hidden></div>
+      <div class="bm-chrome" id="bmChromeRow" hidden>
+        <label class="check"><input type="checkbox" id="bmChrome"> Open in Chrome on this phone</label>
+        <p class="hint">Off: links open in your phone's normal browser.</p>
+      </div>
+    </div>
+  </section>
 </main>
 
 <main id="monitorView" class="column wide" hidden>
@@ -104,12 +121,12 @@
 
 <div id="toastRoot" class="toast-root"></div>
 <div id="modalRoot"></div>
-<script src="common/ui.js?v=0.8.2"></script>
-<script src="common/settings.js?v=0.8.2"></script>
-<script src="common/people.js?v=0.8.2"></script>
-<script src="common/backnav.js?v=0.8.2"></script>
-<script src="common/whoami.js?v=0.8.2"></script>
-<script src="common/deeplink.js?v=0.8.2"></script>
-<script src="app.js?v=0.8.2"></script>
+<script src="common/ui.js?v=0.9.0"></script>
+<script src="common/settings.js?v=0.9.0"></script>
+<script src="common/people.js?v=0.9.0"></script>
+<script src="common/backnav.js?v=0.9.0"></script>
+<script src="common/whoami.js?v=0.9.0"></script>
+<script src="common/deeplink.js?v=0.9.0"></script>
+<script src="app.js?v=0.9.0"></script>
 </body>
 </html>

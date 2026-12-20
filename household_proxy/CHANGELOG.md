@@ -2,6 +2,13 @@
 
 All notable changes to Household Proxy. See the [repository](https://github.com/sameerkotra/ha-apps).
 
+## 0.9.0
+
+- **Sites and bookmarks on one page**: **Home** shows your sites on top and the household's bookmarks below them —
+  no more separate Bookmarks tab (on a phone the bar is now Home and Monitor). Both sections are open when you
+  arrive; tap **Sites** or **Bookmarks** to fold one away, and this device remembers it. Bookmark groups still
+  start open and fold the same way. Old links to Bookmarks open Home at the bookmarks.
+
 ## 0.8.2
 
 - **Updated dependencies:** FastAPI 0.168.1, Uvicorn 0.58.0, python-multipart 0.0.36, cryptography 51.0.1. Security and bug fixes; nothing changes in how the app works.
