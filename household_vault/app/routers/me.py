@@ -87,7 +87,7 @@ def me(user: dict = Depends(get_current_user)):
 
 
 class SettingsIn(Strict):
-    autoLockMinutes: int | None = Field(default=None, ge=1, le=60)
+    autoLockMinutes: int | None = Field(default=None, ge=1, le=120)
     searchNotes: bool | None = None
     breachCheck: bool | None = None
     downloadReminderDays: int | None = None

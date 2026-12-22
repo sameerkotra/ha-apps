@@ -62,7 +62,7 @@ they're set up again. Household and shared vaults are kept.
   vault you've remembered. After 5 wrong master passwords you wait a minute,
   doubling up to an hour; an admin can **Unblock** you.
 - The vault locks after **Lock after** minutes without activity (your own
-  setting, 1–60 minutes, used on all your devices; the countdown is in the
+  setting, from 1 minute up to 2 hours, used on all your devices; the countdown is in the
   header), when you reload the page, with 🔒 **Lock**, and after the
   **Longest unlocked session** an admin set, even while you're active.
 - **When I switch to another tab or app** (Settings → Locking) can lock at once,

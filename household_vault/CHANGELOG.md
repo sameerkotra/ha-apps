@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.4.0
+
+- **Lock after up to 2 hours**: Settings → Locking → **Lock after** now also offers **1½ hours** and **2 hours**
+  (it stopped at 1 hour). The countdown in the header shows hours too. Your current choice stays as it is until you
+  change it; the admin's **Longest unlocked session** (12 hours unless changed) still applies.
+
 ## 2.3.7
 
 - **Updated dependencies:** FastAPI 0.168.1, Uvicorn 0.58.0, python-multipart 0.0.36, cryptography 51.0.1. Security and bug fixes; nothing changes in how the app works.

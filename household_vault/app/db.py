@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
   status TEXT NOT NULL DEFAULT 'none' CHECK (status IN ('none','temporary','active')),
   public_key TEXT,
   private_key_wrapped TEXT,
-  auto_lock_minutes INTEGER NOT NULL DEFAULT 5 CHECK (auto_lock_minutes BETWEEN 1 AND 60),
+  auto_lock_minutes INTEGER NOT NULL DEFAULT 5 CHECK (auto_lock_minutes BETWEEN 1 AND 120),
   search_notes INTEGER NOT NULL DEFAULT 0,
   breach_check INTEGER NOT NULL DEFAULT 0,
   download_reminder_days INTEGER NOT NULL DEFAULT 0,
@@ -263,6 +263,39 @@ MIGRATIONS = [
 
 def _migrate(conn) -> None:
     db_core.add_missing_columns(conn, MIGRATIONS)
+    _widen_auto_lock(conn)
+
+
+AUTO_LOCK_MAX = 120     # minutes: Lock after goes up to 2 hours (it was 60 until 2.4.0)
+
+
+def _widen_auto_lock(conn) -> None:
+    """A database from before 2.4.0 has users.auto_lock_minutes CHECK (… BETWEEN 1 AND 60). SQLite can't change a CHECK
+    in place, so the table is rebuilt from its own definition with only that bound changed (every column, added ones
+    included, in the same order), its rows copied, indexes and triggers made again — the steps SQLite documents for
+    "other kinds of table schema changes", with foreign keys off so nothing that points at users notices."""
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'users'").fetchone()
+    old = "auto_lock_minutes BETWEEN 1 AND 60)"
+    if not row or old not in row["sql"]:
+        return
+    new_sql = row["sql"].replace(old, f"auto_lock_minutes BETWEEN 1 AND {AUTO_LOCK_MAX})", 1)
+    new_sql = new_sql.replace("CREATE TABLE users", "CREATE TABLE users_widened", 1).replace(
+        'CREATE TABLE "users"', "CREATE TABLE users_widened", 1)
+    extras = [r["sql"] for r in conn.execute(
+        "SELECT sql FROM sqlite_master WHERE tbl_name = 'users' AND type IN ('index', 'trigger') AND sql IS NOT NULL")]
+    conn.commit()
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        conn.executescript("BEGIN;\n" + new_sql + ";\nINSERT INTO users_widened SELECT * FROM users;\nDROP TABLE users;\n"
+                           "ALTER TABLE users_widened RENAME TO users;\n" + "".join(s + ";\n" for s in extras) + "COMMIT;")
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        problems = conn.execute("PRAGMA foreign_key_check").fetchall()
+        conn.execute("PRAGMA foreign_keys = ON")
+    if problems:                                                    # pragma: no cover — rows were copied as they were
+        raise RuntimeError(f"foreign keys broken after widening Lock after: {len(problems)} rows")
 
 
 def get_setting(conn, key: str, default=None):

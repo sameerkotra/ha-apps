@@ -250,11 +250,20 @@ function startIdleWatch() {
   state.idleTimer = setInterval(() => {
     const left = state.autoLock * 60 - Math.floor((Date.now() - state.lastActivity) / 1000);
     const cd = $("#countdown");
-    if (cd) cd.textContent = left > 0 ? `🔒 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}` : "";
+    if (cd) cd.textContent = left > 0 ? `🔒 ${lockLeft(left)}` : "";
     if (left <= 0) lock();
   }, 1000);
 }
 function stopIdleWatch() { clearInterval(state.idleTimer); state.idleTimer = null; }
+// the header countdown: m:ss, or h:mm:ss from an hour up (Lock after goes to 2 hours)
+function lockLeft(sec) {
+  const hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = String(sec % 60).padStart(2, "0");
+  return hh ? `${hh}:${String(mm).padStart(2, "0")}:${ss}` : `${mm}:${ss}`;
+}
+// how a Lock after choice reads: 5 minutes, 1 hour, 1½ hours, 2 hours
+function lockLabel(n) {
+  return n === 60 ? "1 hour" : n === 90 ? "1½ hours" : n === 120 ? "2 hours" : `${n} minute${n > 1 ? "s" : ""}`;
+}
 // Any activity — typing in a long note included, not just moving the mouse — keeps the server session in step
 // (at most one ping a minute), so it doesn't lock itself while you're busy in a form (review 2026-10)
 let pingAt = 0;
@@ -2301,9 +2310,9 @@ async function showPage(page, anchor, opts = {}) {
 async function settingsPage() {
   const me = await api("api/me");
   state.me = Object.assign(state.me, me);
-  const lockSel = h("select", { "aria-label": "Lock after" }, ...[1, 2, 5, 10, 15, 30, 60].map((n) => h("option", { value: n }, `${n} minute${n > 1 ? "s" : ""}`)));
+  const lockSel = h("select", { "aria-label": "Lock after" }, ...[1, 2, 5, 10, 15, 30, 60, 90, 120].map((n) => h("option", { value: n }, lockLabel(n))));
   lockSel.value = String(me.autoLockMinutes);
-  if (!lockSel.value) lockSel.appendChild(h("option", { value: me.autoLockMinutes }, `${me.autoLockMinutes} minutes`)), lockSel.value = String(me.autoLockMinutes);
+  if (!lockSel.value) lockSel.appendChild(h("option", { value: me.autoLockMinutes }, lockLabel(me.autoLockMinutes))), lockSel.value = String(me.autoLockMinutes);
   lockSel.addEventListener("change", async () => { try { const r = await api("api/me/settings", { method: "PUT", body: { autoLockMinutes: +lockSel.value } }); state.autoLock = r.autoLockMinutes; toast("Saved"); } catch (e) { fail(e); } });
   const hideSel = h("select", { "aria-label": "When I switch away" }, h("option", { value: -1 }, "Lock after the time above"),
     h("option", { value: 60 }, "Lock after 1 minute"), h("option", { value: 10 }, "Lock after 10 seconds"), h("option", { value: 0 }, "Lock at once"));
