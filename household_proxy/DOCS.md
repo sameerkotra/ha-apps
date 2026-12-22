@@ -71,8 +71,11 @@ The **Bookmarks** section of Home, below the sites, holds the household's links 
 the same list. Select **＋ Add bookmark**, type the address (`example.com` is fine) and, if you like, a name and an
 emoji icon.
 
+On a computer the bookmarks sit **two per row**, on a phone **one per row**. **Per row 1 / 2**, above the list,
+changes that on this device (it's remembered); while an admin reorders, they're always one per row.
+
 Click one to open it: on a computer it opens in a new tab; on a phone it opens in Chrome (if Chrome isn't
-installed on an Android phone, the normal browser). Untick **Open in Chrome** at the bottom of the tab (phones only)
+installed on an Android phone, the normal browser). Untick **Open in Chrome** at the bottom of the list (phones only)
 to use your phone's normal browser instead — that's remembered on that phone.
 
 Anyone can add a bookmark; the person who added it, or an admin, can change or delete it (**⋯**), and admins can

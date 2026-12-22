@@ -263,6 +263,10 @@ page, **Sites** then **Bookmarks**, each under a heading button (▸ caret, titl
 the section away. Both start open; folded sections are per browser (`localStorage.homeSectionsClosed`: `sites`,
 `bookmarks`). The Bookmarks tab is gone (the bar: Home, Monitor); `#/bookmarks` still works and opens Home at the
 bookmarks (unfolding them). The section shows only for an enabled person. Bookmark groups still start open.
+- **Per row (0.10.0)**: two bookmarks per row from 761 px wide, one below (`#bookmarkList.cols-2`: a 2-column grid;
+  a group spans the row and its rows are a 2-column grid too). **Per row 1 / 2** (`.bm-cols`, in `#bmFoldAll`, with ≥ 2
+  bookmarks; `aria-pressed`) sets `localStorage.bookmarkColumns` = `1` / `2` for this browser; unset = by width.
+  ↕ Reorder shows one per row and hides the switch.
 - Everyone the app lets in (enabled) sees all of them; anyone may add one. The person who added a bookmark, or an
   admin, may edit or delete it; only admins reorder (▲▼). A row shows the icon (an emoji, optional), the name and
   "host · added by X".

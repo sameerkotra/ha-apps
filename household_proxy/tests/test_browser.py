@@ -278,6 +278,45 @@ class Browser(unittest.TestCase):
         self.assertEqual(errors, [])
         page.close()
 
+    def test_bookmarks_two_per_row_on_a_computer_one_on_a_phone_and_a_switch(self):
+        import helpers
+        c = helpers.client()
+        for name, group in (("Bins", None), ("School", None), ("Router", "Home"), ("NAS", "Home")):
+            r = c.post("/api/bookmarks", json={"name": name, "url": f"example.org/{name.lower()}", "group": group}, headers=ADMIN)
+            self.assertEqual(r.status_code, 200, r.text)
+        from playwright.sync_api import expect
+        url = f"http://127.0.0.1:{self.front_port}{PREFIX}/"
+        page = self.browser.new_page(viewport={"width": 1100, "height": 800})
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto(url)
+        rows = page.locator("#bookmarkList > .bookmark")
+        expect(page.locator("#bookmarkList")).to_have_class("bookmark-list cols-2")       # a computer: two per row
+        expect(page.locator(".bm-cols-btn.active")).to_have_text("2")
+        top = lambda loc: loc.evaluate("e => Math.round(e.getBoundingClientRect().top)")
+        self.assertEqual(top(rows.nth(0)), top(rows.nth(1)))
+        group_rows = page.locator(".bm-group-items .bookmark")
+        self.assertEqual(top(group_rows.nth(0)), top(group_rows.nth(1)))                  # a group's rows too
+        page.get_by_role("button", name="One bookmark per row").click()
+        expect(page.locator("#bookmarkList")).to_have_class("bookmark-list")
+        self.assertLess(top(rows.nth(0)), top(rows.nth(1)))
+        page.reload()                                                                     # remembered on this device
+        expect(page.locator(".bm-cols-btn.active")).to_have_text("1")
+        page.evaluate("localStorage.removeItem('bookmarkColumns')")
+        page.reload()
+        page.locator("#bmReorderBtn").click()                                             # reordering: one per row
+        expect(page.locator("#bookmarkList")).to_have_class("bookmark-list")
+        expect(page.locator(".bm-cols")).to_have_count(0)
+        self.assertEqual(errors, [])
+        page.close()
+        phone = self.browser.new_page(viewport={"width": 390, "height": 800})
+        phone.goto(url)
+        expect(phone.locator(".bm-cols-btn.active")).to_have_text("1")                    # a phone: one per row
+        expect(phone.locator("#bookmarkList")).to_have_class("bookmark-list")
+        phone.get_by_role("button", name="Two bookmarks per row").click()
+        expect(phone.locator("#bookmarkList")).to_have_class("bookmark-list cols-2")
+        phone.close()
+
 
 if __name__ == "__main__":
     unittest.main()

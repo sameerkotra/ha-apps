@@ -2,6 +2,11 @@
 
 All notable changes to Household Proxy. See the [repository](https://github.com/sameerkotra/ha-apps).
 
+## 0.10.0
+
+- **Bookmarks two per row on a computer**, one per row on a phone. **Per row 1 / 2**, above the list, switches it on
+  this device (remembered). Groups follow the same layout; reordering always shows one per row.
+
 ## 0.9.0
 
 - **Sites and bookmarks on one page**: **Home** shows your sites on top and the household's bookmarks below them —

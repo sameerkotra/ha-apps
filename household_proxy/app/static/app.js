@@ -275,6 +275,14 @@
   }
   function groupNames() { return bookmarkGroups(state.bookmarks || []).groups.map((g) => g.name); }
 
+  // Bookmarks per row: 2 on a computer, 1 on a phone, unless this device picked one ("Per row: 1 2"). Reordering
+  // always shows one per row, so ▲▼ move up and down the way they read.
+  const BM_COLS_KEY = "bookmarkColumns";
+  const BM_WIDE = window.matchMedia ? window.matchMedia("(min-width: 761px)") : { matches: true };
+  function bmColsChosen() { const v = UI.lsGet(BM_COLS_KEY); return v === "1" || v === "2" ? v : ""; }
+  function bmColsShown() { return bmColsChosen() || (BM_WIDE.matches ? "2" : "1"); }
+  if (BM_WIDE.addEventListener) BM_WIDE.addEventListener("change", () => { if (state.bookmarks && !bmColsChosen()) renderBookmarks(); });
+
   function renderBookmarks() {
     const list = state.bookmarks || [];
     const admin = isAdmin();                                    // the order is everyone's: admins set it
@@ -290,12 +298,22 @@
     if (!list.length) mount(empty, UI.empty("No bookmarks yet", "Add the pages the household opens often — the school's site, the bin calendar, a recipe."));
     const closed = closedGroups();
 
-    // Expand all / Collapse all, once there are two groups or more
+    // The bar above the list: Per row 1 / 2 (two bookmarks or more), Expand all / Collapse all (two groups or more)
     const fold = clear($("#bmFoldAll"));
-    fold.hidden = groups.length < 2 || reorder;
-    if (!fold.hidden) {
+    const showCols = list.length >= 2 && !reorder, showFold = groups.length >= 2 && !reorder;
+    fold.hidden = !showCols && !showFold;
+    if (showCols) {
+      const cur = bmColsShown();
+      fold.append(h("div", { class: "bm-cols", role: "group", "aria-label": "Bookmarks per row" },
+        h("span", { class: "dim small" }, "Per row"),
+        ["1", "2"].map((n) => h("button", { type: "button", class: "bm-cols-btn" + (cur === n ? " active" : ""),
+          "aria-pressed": cur === n ? "true" : "false", title: n === "1" ? "One bookmark per row" : "Two bookmarks per row",
+          "aria-label": n === "1" ? "One bookmark per row" : "Two bookmarks per row",
+          onclick: () => { UI.lsSet(BM_COLS_KEY, n); renderBookmarks(); } }, n))));
+    }
+    if (showFold) {
       const allClosed = groups.every((g) => closed.has(g.name.toLowerCase()));
-      fold.append(h("button", { type: "button", class: "link-btn", onclick: () => {
+      fold.append(h("button", { type: "button", class: "link-btn bm-fold-btn", onclick: () => {
         setGroupClosed(groups.map((g) => g.name), !allClosed); renderBookmarks();
       } }, allClosed ? "Expand all" : "Collapse all"));
     }
@@ -329,6 +347,7 @@
     };
 
     const box = clear($("#bookmarkList"));
+    box.classList.toggle("cols-2", !reorder && bmColsShown() === "2");
     loose.forEach((b, j) => box.append(row(b, loose, j)));
     groups.forEach((g, gi) => {
       const isClosed = !reorder && closed.has(g.name.toLowerCase());   // reordering shows every group open
